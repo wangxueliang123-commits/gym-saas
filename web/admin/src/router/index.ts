@@ -26,7 +26,11 @@ export const router = createRouter({
         { path: "orders", component: () => import("../views/Orders.vue"), meta: { perm: "order:view" } },
         { path: "orders/:id", component: () => import("../views/OrderDetail.vue"), meta: { perm: "order:view" } },
         { path: "pos", component: () => import("../views/Pos.vue"), meta: { perm: "order:pay" } },
-        { path: "finance", component: () => import("../views/Finance.vue"), meta: { perm: "finance:view" } }
+        { path: "finance", component: () => import("../views/Finance.vue"), meta: { perm: "finance:view" } },
+        { path: "lockers", component: () => import("../views/Lockers.vue"), meta: { perm: "locker:view" } },
+        { path: "venues", component: () => import("../views/Venues.vue"), meta: { perm: "venue:view" } },
+        { path: "devices", component: () => import("../views/Devices.vue"), meta: { perm: "device:view" } },
+        { path: "products", component: () => import("../views/Products.vue"), meta: { perm: "product:view" } }
       ]
     }
   ]

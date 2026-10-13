@@ -66,43 +66,6 @@ public sealed class PayrollsController : AdminControllerBase
     [HttpPost("generate")] public IActionResult Generate() => Todo();
 }
 
-[Route("api/v1/admin/products")]
-public sealed class ProductsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/stock")]
-public sealed class StockController : AdminControllerBase
-{
-    [HttpPost("in")] public IActionResult In() => Todo();
-    [HttpPost("out")] public IActionResult Out() => Todo();
-    [HttpPost("check")] public IActionResult Check() => Todo();
-}
-
-[Route("api/v1/admin/venues")]
-public sealed class VenuesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/venue-bookings")]
-public sealed class VenueBookingsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/devices")]
-public sealed class DevicesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPost("{id:long}/open")] public IActionResult Open(long id) => Todo();
-}
-
 [Route("api/v1/admin/contract-templates")]
 public sealed class ContractTemplatesController : AdminControllerBase
 {

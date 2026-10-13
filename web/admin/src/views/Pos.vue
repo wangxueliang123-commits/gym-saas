@@ -1,13 +1,29 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { api } from "../api";
 
+type Product = { id: string; name: string; price: number; stock: number };
+
 const channels: Record<string, string> = { wechat: "微信", alipay: "支付宝", cash: "现金", pos: "POS", balance: "储值余额" };
 const router = useRouter();
-const form = reactive({ memberId: "", itemType: "retail", qty: 1, price: 0 });
+const products = ref<Product[]>([]);
+const form = reactive({ memberId: "", productId: "", itemType: "retail", qty: 1, price: 0 });
 const lines = ref([{ channel: "cash", amount: 0 }, { channel: "wechat", amount: 0 }]);
+
+watch(
+  () => form.productId,
+  (productId) => {
+    const product = products.value.find((item) => item.id === productId);
+    if (product) {
+      form.itemType = "product";
+      form.price = product.price;
+      return;
+    }
+    form.itemType = "retail";
+  }
+);
 
 async function checkout() {
   try {
@@ -16,7 +32,7 @@ async function checkout() {
       idempotent: true,
       body: {
         memberId: form.memberId || null,
-        items: [{ itemType: form.itemType, qty: form.qty, price: form.price }],
+        items: [{ itemType: form.itemType, itemId: form.productId || null, qty: form.qty, price: form.price }],
         payments: lines.value.filter((line) => line.amount > 0)
       }
     });
@@ -26,6 +42,10 @@ async function checkout() {
     ElMessage.error(error instanceof Error ? error.message : "收银失败");
   }
 }
+
+onMounted(async () => {
+  products.value = await api<Product[]>("/admin/products");
+});
 </script>
 
 <template>
@@ -33,9 +53,14 @@ async function checkout() {
     <template #header>前台收银</template>
     <el-form label-width="90px" style="max-width: 520px">
       <el-form-item label="会员 ID"><el-input v-model="form.memberId" placeholder="余额支付时必填" /></el-form-item>
-      <el-form-item label="项目"><el-input v-model="form.itemType" /></el-form-item>
+      <el-form-item label="商品">
+        <el-select v-model="form.productId" clearable placeholder="不选则按自定义项目收款" style="width: 100%">
+          <el-option v-for="item in products" :key="item.id" :label="`${item.name} · ${item.price}元 · 库存${item.stock}`" :value="item.id" />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-if="!form.productId" label="项目"><el-input v-model="form.itemType" /></el-form-item>
       <el-form-item label="数量"><el-input-number v-model="form.qty" :min="1" /></el-form-item>
-      <el-form-item label="单价"><el-input-number v-model="form.price" :min="0" /></el-form-item>
+      <el-form-item label="单价"><el-input-number v-model="form.price" :min="0" :disabled="!!form.productId" /></el-form-item>
       <el-form-item label="组合支付">
         <div>
           <div v-for="(line, index) in lines" :key="index" class="pay-line">

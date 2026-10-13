@@ -43,4 +43,15 @@ public sealed class HttpTenantContext : ITenantContext
 
         StoreId = requested;
     }
+
+    public void ApplyDevice(long tenantId, long storeId)
+    {
+        IsAuthenticated = true;
+        TenantId = tenantId;
+        StoreId = storeId;
+        UserId = 0;
+        BypassStoreFilter = false;
+        Permissions = Array.Empty<string>();
+        StoreIds = [storeId];
+    }
 }

@@ -28,23 +28,3 @@ public sealed class CheckinsController : AdminControllerBase
     public async Task<IActionResult> Checkout(long id, CancellationToken cancellationToken) =>
         OkEnvelope(await Sender.Send(new CheckoutCommand(id), cancellationToken));
 }
-
-[Route("api/v1/admin/lockers")]
-public sealed class LockersController : AdminControllerBase
-{
-    [HttpGet]
-    public IActionResult List() => Todo();
-
-    [HttpPost]
-    public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/locker-rentals")]
-public sealed class LockerRentalsController : AdminControllerBase
-{
-    [HttpGet]
-    public IActionResult List() => Todo();
-
-    [HttpPost]
-    public IActionResult Create() => Todo();
-}
