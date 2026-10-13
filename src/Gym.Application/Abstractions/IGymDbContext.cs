@@ -40,6 +40,8 @@ public interface IGymDbContext
     DbSet<ClassBooking> ClassBookings { get; }
     DbSet<PtPackage> PtPackages { get; }
     DbSet<PtLesson> PtLessons { get; }
+    DbSet<CoachSlot> CoachSlots { get; }
+    DbSet<TrainingRecord> TrainingRecords { get; }
     DbSet<Lead> Leads { get; }
     DbSet<LeadFollowUp> LeadFollowUps { get; }
     DbSet<Coupon> Coupons { get; }

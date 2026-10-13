@@ -30,7 +30,8 @@ public class GymDbContext : DbContext, IGymDbContext
     private static readonly HashSet<string> Audited = new(StringComparer.Ordinal)
     {
         nameof(Member), nameof(MemberCard), nameof(CardOperation), nameof(Checkin),
-        nameof(Order), nameof(Payment), nameof(Refund), nameof(CardType)
+        nameof(Order), nameof(Payment), nameof(Refund), nameof(CardType),
+        nameof(ClassBooking), nameof(PtLesson), nameof(Contract), nameof(TrainingRecord), nameof(CoachSlot)
     };
 
     private readonly ITenantContext _tenant;
@@ -75,6 +76,8 @@ public class GymDbContext : DbContext, IGymDbContext
     public DbSet<ClassBooking> ClassBookings => Set<ClassBooking>();
     public DbSet<PtPackage> PtPackages => Set<PtPackage>();
     public DbSet<PtLesson> PtLessons => Set<PtLesson>();
+    public DbSet<CoachSlot> CoachSlots => Set<CoachSlot>();
+    public DbSet<TrainingRecord> TrainingRecords => Set<TrainingRecord>();
     public DbSet<Lead> Leads => Set<Lead>();
     public DbSet<LeadFollowUp> LeadFollowUps => Set<LeadFollowUp>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
@@ -140,6 +143,7 @@ public class GymDbContext : DbContext, IGymDbContext
         SoftDeleteUnique(modelBuilder.Entity<User>().HasIndex(u => new { u.TenantId, u.UserName }).IsUnique());
         SoftDeleteUnique(modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.PhoneHash }).IsUnique());
         modelBuilder.Entity<Member>().HasIndex(m => m.QrCode);
+        SoftDeleteUnique(modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.WechatOpenId }).IsUnique());
         SoftDeleteUnique(modelBuilder.Entity<MemberCard>().HasIndex(c => c.CardNo).IsUnique());
         SoftDeleteUnique(modelBuilder.Entity<Order>().HasIndex(o => o.OrderNo).IsUnique());
         SoftDeleteUnique(modelBuilder.Entity<Permission>().HasIndex(p => p.Code).IsUnique());

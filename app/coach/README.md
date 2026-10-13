@@ -1,13 +1,11 @@
-# 教练端（uni-app）
+# 教练端（uni-app H5）
 
-本目录预留给教练端，技术选型为 uni-app（Vue 3 + Vite），可与会员端共用工程规范，独立编译。
-
-建议用官方模板初始化：
+页面：员工登录、今日团课和私教、发起核销确认码、可约时段、学员和训练记录、业绩提成、线索跟进。
 
 ```bash
-npx degit dcloudio/uni-preset-vue#vite-ts app/coach
+cd app/coach
+npm install
+npm run build:h5
 ```
 
-页面以产品需求为准：今日课程、私教预约、核销、学员列表、学员档案、业绩和提成、潜在客户跟进（销售角色）。
-
-接口前缀：`/api/v1/coach`。员工登录复用 `/api/v1/auth/login`。
+开发时 `npm run dev:h5`，接口代理到 `http://127.0.0.1:5080`。演示账号 `coach01`。

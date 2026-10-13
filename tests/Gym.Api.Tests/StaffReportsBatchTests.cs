@@ -176,10 +176,10 @@ public class StaffReportsBatchTests : IClassFixture<GymApiFactory>
         rules.GetProperty("cancelLeadHours").GetInt32().Should().Be(4);
         (await ReadData(await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/settings/rules"))).GetProperty("cancelLeadHours").GetInt32().Should().Be(4);
 
-        var audit = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/audit-logs");
+        var audit = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
         audit.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(audit)).Should().Be(50100);
-        var memberCoupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/member/coupons");
+        var memberCoupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/announcements");
         memberCoupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(memberCoupons)).Should().Be(50100);
     }

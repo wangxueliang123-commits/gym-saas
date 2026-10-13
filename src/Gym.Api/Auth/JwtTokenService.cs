@@ -31,7 +31,8 @@ public sealed class JwtTokenService : ITokenService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
             new(ClaimTypes.NameIdentifier, descriptor.UserId.ToString()),
             new(ClaimTypes.Name, descriptor.UserName),
-            new("tenant_id", descriptor.TenantId.ToString())
+            new("tenant_id", descriptor.TenantId.ToString()),
+            new("actor", string.IsNullOrWhiteSpace(descriptor.Actor) ? "staff" : descriptor.Actor)
         };
         claims.AddRange(descriptor.Roles.Distinct().Select(role => new Claim(ClaimTypes.Role, role)));
         claims.AddRange(descriptor.Permissions.Distinct().Select(permission => new Claim("permission", permission)));
