@@ -30,7 +30,7 @@ async function submit() {
   <div class="page">
     <el-card class="card">
       <h1>健身房管理后台</h1>
-      <p>多租户 SaaS 骨架。开发环境可用 fitpro / frontdesk01。</p>
+      <p>多租户 SaaS 骨架。开发环境可用 fitpro / frontdesk01，教练账号 coach01。</p>
       <el-form label-position="top" @submit.prevent="submit">
         <el-form-item label="租户编码">
           <el-input v-model="form.tenantCode" />

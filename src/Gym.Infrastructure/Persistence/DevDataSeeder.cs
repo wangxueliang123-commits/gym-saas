@@ -86,11 +86,13 @@ public static class DevDataSeeder
 
         var frontUser = CreateUser(tenant.Id, store.Id, "frontdesk01", "前台小王", passwords.Hash(password), now);
         var viewUser = CreateUser(tenant.Id, store.Id, "viewer01", "只读账号", passwords.Hash(password), now);
-        db.Users.AddRange(frontUser, viewUser);
+        var coachUser = CreateUser(tenant.Id, store.Id, "coach01", "教练李明", passwords.Hash(password), now);
+        db.Users.AddRange(frontUser, viewUser, coachUser);
         await db.SaveChangesAsync(cancellationToken);
 
         db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = frontUser.Id, RoleId = frontRole.Id, CreatedAt = now });
         db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = viewUser.Id, RoleId = viewRole.Id, CreatedAt = now });
+        db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = coachUser.Id, RoleId = frontRole.Id, CreatedAt = now });
         db.Employees.Add(new Employee
         {
             TenantId = tenant.Id,
@@ -109,6 +111,16 @@ public static class DevDataSeeder
             Position = "店员",
             HireDate = now.Date,
             BaseSalary = 4000m,
+            CreatedAt = now
+        });
+        db.Employees.Add(new Employee
+        {
+            TenantId = tenant.Id,
+            StoreId = store.Id,
+            UserId = coachUser.Id,
+            Position = "教练",
+            HireDate = now.Date,
+            BaseSalary = 8000m,
             CreatedAt = now
         });
         db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "高意向", CreatedAt = now });

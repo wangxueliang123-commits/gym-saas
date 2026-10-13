@@ -194,9 +194,21 @@ public sealed class ListClassSchedulesHandler : IRequestHandler<ListClassSchedul
         if (request.RoomId is not null)
             query = query.Where(item => item.RoomId == request.RoomId);
 
-        var schedules = await query.OrderBy(item => item.StartAt).Take(500).ToListAsync(cancellationToken);
-        var names = await ClassMaps.LoadScheduleNames(_db, schedules, cancellationToken);
-        return schedules.Select(item => ClassMaps.Schedule(item, names)).ToList();
+        var rows = await (
+            from schedule in query
+            join template in _db.CourseTemplates.AsNoTracking() on schedule.CourseTemplateId equals template.Id into templates
+            from template in templates.DefaultIfEmpty()
+            orderby schedule.StartAt
+            select new
+            {
+                Schedule = schedule,
+                TemplateName = template == null ? null : template.Name
+            }).Take(500).ToListAsync(cancellationToken);
+        var coaches = await ClassMaps.CoachNames(
+            _db,
+            rows.Where(item => item.Schedule.CoachId != null).Select(item => item.Schedule.CoachId!.Value).Distinct().ToList(),
+            cancellationToken);
+        return rows.Select(item => ClassMaps.Schedule(item.Schedule, item.TemplateName, item.Schedule.CoachId is long coachId ? coaches.GetValueOrDefault(coachId) : null)).ToList();
     }
 }
 
@@ -237,8 +249,7 @@ public sealed class CreateClassScheduleHandler : IRequestHandler<CreateClassSche
         };
         _db.ClassSchedules.Add(schedule);
         await _db.SaveChangesAsync(cancellationToken);
-        var names = await ClassMaps.LoadScheduleNames(_db, [schedule], cancellationToken);
-        return ClassMaps.Schedule(schedule, names);
+        return await ClassMaps.One(_db, schedule, cancellationToken);
     }
 }
 
@@ -290,8 +301,7 @@ public sealed class BatchClassScheduleHandler : IRequestHandler<BatchClassSchedu
             throw new BusinessException(ErrorCodes.Conflict, "没有可生成的排课");
         _db.ClassSchedules.AddRange(created);
         await _db.SaveChangesAsync(cancellationToken);
-        var names = await ClassMaps.LoadScheduleNames(_db, created, cancellationToken);
-        return created.Select(item => ClassMaps.Schedule(item, names)).ToList();
+        return await ClassMaps.Many(_db, created, cancellationToken);
     }
 }
 
@@ -328,8 +338,7 @@ public sealed class UpdateClassScheduleHandler : IRequestHandler<UpdateClassSche
         schedule.EndAt = start.AddMinutes(template.Duration);
         schedule.Capacity = request.Capacity;
         await _db.SaveChangesAsync(cancellationToken);
-        var names = await ClassMaps.LoadScheduleNames(_db, [schedule], cancellationToken);
-        return ClassMaps.Schedule(schedule, names);
+        return await ClassMaps.One(_db, schedule, cancellationToken);
     }
 }
 
@@ -351,8 +360,7 @@ public sealed class CancelClassScheduleHandler : IRequestHandler<CancelClassSche
         var seats = new ClassSeatService(_db, _tenant, _time);
         var schedule = await seats.CancelSchedule(request.Id, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
-        var names = await ClassMaps.LoadScheduleNames(_db, [schedule], cancellationToken);
-        return ClassMaps.Schedule(schedule, names);
+        return await ClassMaps.One(_db, schedule, cancellationToken);
     }
 }
 
@@ -365,14 +373,13 @@ public sealed class ListScheduleBookingsHandler : IRequestHandler<ListScheduleBo
     {
         var schedule = await _db.ClassSchedules.AsNoTracking().FirstOrDefaultAsync(item => item.Id == request.ScheduleId, cancellationToken)
             ?? throw new BusinessException(ErrorCodes.NotFound, "排课不存在");
-        var names = await ClassMaps.LoadScheduleNames(_db, [schedule], cancellationToken);
         var bookings = await _db.ClassBookings.AsNoTracking()
             .Where(item => item.ScheduleId == schedule.Id)
             .OrderBy(item => item.BookedAt)
             .ToListAsync(cancellationToken);
         var memberNames = await ClassMaps.MemberNames(_db, bookings.Select(item => item.MemberId), cancellationToken);
         var items = bookings.Select(item => ClassMaps.Booking(item, memberNames)).ToList();
-        return new ScheduleBookingListDto(ClassMaps.Schedule(schedule, names), items);
+        return new ScheduleBookingListDto(await ClassMaps.One(_db, schedule, cancellationToken), items);
     }
 }
 
@@ -716,8 +723,6 @@ internal sealed class ClassSeatService
     }
 }
 
-internal sealed record ScheduleNames(Dictionary<long, string> Templates, Dictionary<long, string> Coaches);
-
 internal static class ClassMaps
 {
     public static CourseTemplateDto Template(CourseTemplate entity) =>
@@ -735,15 +740,26 @@ internal static class ClassMaps
         _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
 
-    public static async Task<ScheduleNames> LoadScheduleNames(IGymDbContext db, IReadOnlyCollection<ClassSchedule> schedules, CancellationToken cancellationToken)
+    public static async Task<ClassScheduleDto> One(IGymDbContext db, ClassSchedule schedule, CancellationToken cancellationToken)
+    {
+        var mapped = await Many(db, [schedule], cancellationToken);
+        return mapped[0];
+    }
+
+    public static async Task<IReadOnlyList<ClassScheduleDto>> Many(IGymDbContext db, IReadOnlyCollection<ClassSchedule> schedules, CancellationToken cancellationToken)
     {
         var templateIds = schedules.Select(item => item.CourseTemplateId).Distinct().ToList();
         var templates = await db.CourseTemplates.AsNoTracking()
             .Where(item => templateIds.Contains(item.Id))
-            .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
+            .Select(item => new { item.Id, item.Name })
+            .ToListAsync(cancellationToken);
+        var templateNames = templates.ToDictionary(item => item.Id, item => item.Name);
         var coachIds = schedules.Where(item => item.CoachId != null).Select(item => item.CoachId!.Value).Distinct().ToList();
         var coaches = await CoachNames(db, coachIds, cancellationToken);
-        return new ScheduleNames(templates, coaches);
+        return schedules.Select(item => Schedule(
+            item,
+            templateNames.GetValueOrDefault(item.CourseTemplateId),
+            item.CoachId is long coachId ? coaches.GetValueOrDefault(coachId) : null)).ToList();
     }
 
     public static async Task<Dictionary<long, string>> CoachNames(IGymDbContext db, IReadOnlyCollection<long> coachIds, CancellationToken cancellationToken)
@@ -768,15 +784,15 @@ internal static class ClassMaps
             .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
     }
 
-    public static ClassScheduleDto Schedule(ClassSchedule entity, ScheduleNames names) => new(
+    public static ClassScheduleDto Schedule(ClassSchedule entity, string? templateName, string? coachName) => new(
         entity.Id,
         entity.CourseTemplateId,
-        names.Templates.GetValueOrDefault(entity.CourseTemplateId, "团课"),
+        string.IsNullOrWhiteSpace(templateName) ? "团课" : templateName,
         entity.CoachId,
-        entity.CoachId is long coachId ? names.Coaches.GetValueOrDefault(coachId) : null,
+        string.IsNullOrWhiteSpace(coachName) ? null : coachName,
         entity.RoomId,
-        entity.StartAt,
-        entity.EndAt,
+        AsUtc(entity.StartAt),
+        AsUtc(entity.EndAt),
         entity.Capacity,
         entity.BookedCount,
         entity.Status);

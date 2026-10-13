@@ -40,14 +40,14 @@ const weekdays = [
 const statusText: Record<string, string> = { scheduled: "已排课", cancelled: "已取消" };
 
 function today() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
 }
 
 function formatTime(value: string) {
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString("zh-CN", { hour12: false });
+  return Number.isNaN(parsed.getTime())
+    ? value
+    : parsed.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
 }
 
 function dayRange(value: string) {
@@ -121,8 +121,8 @@ onMounted(async () => {
       <el-button v-if="can('class:edit')" @click="batchOpen = true">批量排课</el-button>
     </div>
     <el-table :data="rows" @row-click="(row: Schedule) => router.push(`/schedules/${row.id}`)">
-      <el-table-column prop="templateName" label="课程" />
-      <el-table-column prop="coachName" label="教练" />
+      <el-table-column label="课程"><template #default="{ row }">{{ row.templateName }}</template></el-table-column>
+      <el-table-column label="教练"><template #default="{ row }">{{ row.coachName }}</template></el-table-column>
       <el-table-column label="开始"><template #default="{ row }">{{ formatTime(row.startAt) }}</template></el-table-column>
       <el-table-column label="结束"><template #default="{ row }">{{ formatTime(row.endAt) }}</template></el-table-column>
       <el-table-column label="预约"><template #default="{ row }">{{ row.bookedCount }} / {{ row.capacity }}</template></el-table-column>
@@ -139,7 +139,7 @@ onMounted(async () => {
       </el-form-item>
       <el-form-item label="教练">
         <el-select v-model="form.coachId" clearable style="width: 100%">
-          <el-option v-for="item in coaches" :key="item.id" :label="item.name" :value="item.id" />
+          <el-option v-for="item in coaches" :key="item.id" :label="item.position ? `${item.name} · ${item.position}` : item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item label="开课时间"><el-date-picker v-model="form.startAt" type="datetime" value-format="YYYY-MM-DDTHH:mm:ss" /></el-form-item>
@@ -157,7 +157,7 @@ onMounted(async () => {
       </el-form-item>
       <el-form-item label="教练">
         <el-select v-model="batch.coachId" clearable style="width: 100%">
-          <el-option v-for="item in coaches" :key="item.id" :label="item.name" :value="item.id" />
+          <el-option v-for="item in coaches" :key="item.id" :label="item.position ? `${item.name} · ${item.position}` : item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item label="开始日期"><el-date-picker v-model="batch.from" type="date" value-format="YYYY-MM-DD" /></el-form-item>
