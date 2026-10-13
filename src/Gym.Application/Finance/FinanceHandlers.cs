@@ -1,6 +1,7 @@
 using System.Text.Json;
 using FluentValidation;
 using Gym.Application.Abstractions;
+using Gym.Application.Marketing;
 using Gym.Domain.Cards;
 using Gym.Domain.Finance;
 using Gym.Domain.Operations;
@@ -66,7 +67,7 @@ public record DailyReportDto(
     bool Submitted,
     string? Note);
 
-public record PosCheckoutResult(long OrderId, string OrderNo, string Status, decimal PaidAmount, decimal DueAmount);
+public record PosCheckoutResult(long OrderId, string OrderNo, string Status, decimal PaidAmount, decimal DueAmount, decimal DiscountAmount);
 
 public record RefundOrderResult(long RefundId, string OrderStatus, decimal RefundedAmount, decimal RefundableAmount);
 
@@ -78,7 +79,7 @@ public record PayOrderCommand(long Id, List<PaymentLine> Payments) : IRequest<Or
 
 public record RefundOrderCommand(long Id, decimal Amount, string? Reason, long? PaymentId) : IRequest<RefundOrderResult>;
 
-public record PosCheckoutCommand(long? MemberId, List<PosLine> Items, List<PaymentLine> Payments) : IRequest<PosCheckoutResult>;
+public record PosCheckoutCommand(long? MemberId, List<PosLine> Items, List<PaymentLine> Payments, long? MemberCouponId = null) : IRequest<PosCheckoutResult>;
 
 public record RevenueReportQuery(DateTime? From, DateTime? To) : IRequest<RevenueReportDto>;
 
@@ -122,7 +123,8 @@ public sealed class PosCheckoutCommandValidator : AbstractValidator<PosCheckoutC
             line.RuleFor(item => item.Qty).GreaterThan(0).WithMessage("数量必须大于 0");
             line.RuleFor(item => item.Price).GreaterThanOrEqualTo(0).WithMessage("单价不能为负");
         });
-        RuleFor(x => x.Payments).NotEmpty().WithMessage("请填写支付明细");
+        RuleFor(x => x.MemberCouponId).GreaterThan(0).When(x => x.MemberCouponId is not null);
+        RuleFor(x => x.Payments).NotEmpty().When(x => x.MemberCouponId is null).WithMessage("请填写支付明细");
         RuleForEach(x => x.Payments).ChildRules(line =>
         {
             line.RuleFor(item => item.Channel).Must(channel => PayChannels.All.Contains(channel)).WithMessage("支付渠道无效");
@@ -230,7 +232,10 @@ public sealed class PayOrderHandler : IRequestHandler<PayOrderCommand, OrderDeta
 
         order.PaidAmount = FinanceRules.Round(order.PaidAmount + incoming);
         if (FinanceRules.Unpaid(order.TotalAmount, order.DiscountAmount, order.PaidAmount) == 0)
+        {
             order.Status = Statuses.Paid;
+            await PointBook.AwardRetail(_db, _tenant, order.MemberId, order.OrderType, order.PaidAmount, cancellationToken);
+        }
         await _db.SaveChangesAsync(cancellationToken);
         return await OrderMaps.Detail(_db, order, cancellationToken);
     }
@@ -331,13 +336,24 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
         }
 
         var due = FinanceRules.Round(lines.Sum(item => item.Price * item.Qty));
+        var now = _time.GetUtcNow().UtcDateTime;
+        decimal discount = 0;
+        if (request.MemberCouponId is long memberCouponId)
+        {
+            if (request.MemberId is not long couponMemberId)
+                throw new BusinessException(ErrorCodes.ValidationFailed, "使用优惠券需要会员");
+            discount = await CouponRedeem.Apply(_db, couponMemberId, memberCouponId, due, now, cancellationToken);
+        }
+
+        var payable = FinanceRules.Round(due - discount);
         var incoming = FinanceRules.Round(request.Payments.Sum(item => item.Amount));
-        if (incoming > due)
+        if (payable > 0 && request.Payments.Count == 0)
+            throw new BusinessException(ErrorCodes.ValidationFailed, "请填写支付明细");
+        if (incoming > payable)
             throw new BusinessException(ErrorCodes.ValidationFailed, "支付金额超出应收金额");
-        if (sold.Count > 0 && incoming != due)
+        if (sold.Count > 0 && incoming != payable)
             throw new BusinessException(ErrorCodes.ValidationFailed, "商品收银需要付清");
 
-        var now = _time.GetUtcNow().UtcDateTime;
         await OrderMoney.EnsureMember(_db, request.MemberId, request.Payments, cancellationToken);
         var payments = await OrderMoney.CreatePayments(_db, _tenant, request.MemberId, request.Payments, now, cancellationToken);
         var order = new Order
@@ -348,9 +364,9 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
             MemberId = request.MemberId,
             OrderType = "retail",
             TotalAmount = due,
-            DiscountAmount = 0,
+            DiscountAmount = discount,
             PaidAmount = incoming,
-            Status = incoming == due ? Statuses.Paid : Statuses.Pending,
+            Status = incoming == payable ? Statuses.Paid : Statuses.Pending,
             CreatedBy = _tenant.UserId
         };
         foreach (var line in lines)
@@ -373,12 +389,13 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
         {
             foreach (var (productId, qty) in sold)
                 await OrderMoney.SellStock(_db, _tenant, productId, qty, cancellationToken);
+            await PointBook.AwardRetail(_db, _tenant, order.MemberId, order.OrderType, order.PaidAmount, cancellationToken);
         }
 
         order.Payments = payments;
         _db.Orders.Add(order);
         await _db.SaveChangesAsync(cancellationToken);
-        return new PosCheckoutResult(order.Id, order.OrderNo, order.Status, order.PaidAmount, due);
+        return new PosCheckoutResult(order.Id, order.OrderNo, order.Status, order.PaidAmount, payable, discount);
     }
 }
 

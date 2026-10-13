@@ -41,6 +41,12 @@ public interface IGymDbContext
     DbSet<PtLesson> PtLessons { get; }
     DbSet<Lead> Leads { get; }
     DbSet<LeadFollowUp> LeadFollowUps { get; }
+    DbSet<Coupon> Coupons { get; }
+    DbSet<MemberCoupon> MemberCoupons { get; }
+    DbSet<Campaign> Campaigns { get; }
+    DbSet<PointLedger> PointLedgers { get; }
+    DbSet<MessageTemplate> MessageTemplates { get; }
+    DbSet<MessageSend> MessageSends { get; }
     DbSet<DailySettlement> DailySettlements { get; }
     DbSet<Order> Orders { get; }
     DbSet<OrderItem> OrderItems { get; }

@@ -156,7 +156,7 @@ public class OpsBatchTests : IClassFixture<GymApiFactory>
         var faces = await Device(HttpMethod.Get, "/api/v1/device/faces/sync", deviceId, secret!);
         (await ReadData(faces)).EnumerateArray().Should().Contain(item => item.GetProperty("name").GetString() == "租柜会员");
 
-        var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/coupons");
+        var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/employees");
         coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(coupons)).Should().Be(50100);
         var contracts = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/contract-templates");

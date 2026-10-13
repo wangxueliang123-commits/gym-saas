@@ -82,6 +82,16 @@ public interface IPaymentGateway
     Task<string> CreateChargeAsync(string orderNo, decimal amount, CancellationToken cancellationToken = default);
 }
 
+public interface ISmsProvider
+{
+    Task<string> SendAsync(string phone, string content, CancellationToken cancellationToken = default);
+}
+
+public interface IWeChatMessageProvider
+{
+    Task<string> SendAsync(long memberId, string content, CancellationToken cancellationToken = default);
+}
+
 public interface IDomainEventDispatcher
 {
     Task PublishAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default);

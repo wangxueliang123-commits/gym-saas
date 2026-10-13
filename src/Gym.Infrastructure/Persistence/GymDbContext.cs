@@ -81,6 +81,8 @@ public class GymDbContext : DbContext, IGymDbContext
     public DbSet<MemberCoupon> MemberCoupons => Set<MemberCoupon>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<PointLedger> PointLedgers => Set<PointLedger>();
+    public DbSet<MessageTemplate> MessageTemplates => Set<MessageTemplate>();
+    public DbSet<MessageSend> MessageSends => Set<MessageSend>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();

@@ -7,7 +7,7 @@ import { api, can } from "../api";
 type Payment = { id: string; channel: string; amount: number; paidAt: string | null; status: string };
 type Refund = { id: string; amount: number; reason: string | null; status: string; createdAt: string };
 type Item = { id: string; itemType: string; qty: number; price: number; amount: number };
-type Order = { id: string; orderNo: string; memberName: string | null; status: string; totalAmount: number; paidAmount: number; refundedAmount: number };
+type Order = { id: string; orderNo: string; memberName: string | null; status: string; totalAmount: number; discountAmount: number; paidAmount: number; refundedAmount: number };
 type Detail = { order: Order; items: Item[]; payments: Payment[]; refunds: Refund[] };
 
 const channels: Record<string, string> = { wechat: "微信", alipay: "支付宝", cash: "现金", pos: "POS", balance: "储值余额" };
@@ -65,6 +65,7 @@ onMounted(load);
     <el-descriptions :column="2" border>
       <el-descriptions-item label="会员">{{ detail.order.memberName }}</el-descriptions-item>
       <el-descriptions-item label="应收">{{ detail.order.totalAmount }}</el-descriptions-item>
+      <el-descriptions-item label="优惠">{{ detail.order.discountAmount }}</el-descriptions-item>
       <el-descriptions-item label="已收">{{ detail.order.paidAmount }}</el-descriptions-item>
       <el-descriptions-item label="已退">{{ detail.order.refundedAmount }}</el-descriptions-item>
     </el-descriptions>
