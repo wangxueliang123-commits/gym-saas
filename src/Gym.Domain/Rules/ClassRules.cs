@@ -14,10 +14,16 @@ public static class ClassRules
     public const string Completed = "completed";
 
     public static bool IsLateCancel(DateTime startUtc, DateTime nowUtc) =>
-        nowUtc > startUtc - CancelLead;
+        IsLateCancel(startUtc, nowUtc, (int)CancelLead.TotalHours);
+
+    public static bool IsLateCancel(DateTime startUtc, DateTime nowUtc, int cancelLeadHours) =>
+        nowUtc > startUtc - TimeSpan.FromHours(Math.Max(cancelLeadHours, 0));
 
     public static bool CanCheckin(DateTime startUtc, DateTime endUtc, DateTime nowUtc) =>
-        nowUtc >= startUtc - CheckinLead && nowUtc <= endUtc;
+        CanCheckin(startUtc, endUtc, nowUtc, (int)CheckinLead.TotalMinutes);
+
+    public static bool CanCheckin(DateTime startUtc, DateTime endUtc, DateTime nowUtc, int checkinLeadMinutes) =>
+        nowUtc >= startUtc - TimeSpan.FromMinutes(Math.Max(checkinLeadMinutes, 0)) && nowUtc <= endUtc;
 
     public static bool OccupiesSeat(string status) =>
         status is Booked or CheckedIn;

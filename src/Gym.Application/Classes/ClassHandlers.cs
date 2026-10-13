@@ -467,6 +467,12 @@ internal sealed class ClassSeatService
 
     private DateTime Now => _time.GetUtcNow().UtcDateTime;
 
+    private async Task<StoreRuleSet> Rules(CancellationToken cancellationToken)
+    {
+        var json = await _db.Stores.AsNoTracking().Where(item => item.Id == _tenant.StoreId).Select(item => item.Rules).FirstOrDefaultAsync(cancellationToken);
+        return StoreRuleSet.Parse(json);
+    }
+
     public async Task<ClassBooking> Book(long scheduleId, long memberId, CancellationToken cancellationToken)
     {
         var schedule = await RequireSchedule(_db, scheduleId, cancellationToken);
@@ -527,7 +533,7 @@ internal sealed class ClassSeatService
         {
             booking.Status = ClassRules.Cancelled;
         }
-        else if (ClassRules.IsLateCancel(schedule.StartAt, Now))
+        else if (ClassRules.IsLateCancel(schedule.StartAt, Now, (await Rules(cancellationToken)).CancelLeadHours))
         {
             booking.Status = ClassRules.NoShow;
             await Recognize(booking, "noshow", cancellationToken);
@@ -552,7 +558,7 @@ internal sealed class ClassSeatService
         var schedule = await RequireSchedule(_db, booking.ScheduleId, cancellationToken);
         if (schedule.Status != ClassRules.Scheduled)
             throw new BusinessException(ErrorCodes.Conflict, "课程已取消");
-        if (!ClassRules.CanCheckin(schedule.StartAt, schedule.EndAt, Now))
+        if (!ClassRules.CanCheckin(schedule.StartAt, schedule.EndAt, Now, (await Rules(cancellationToken)).CheckinLeadMinutes))
             throw new BusinessException(ErrorCodes.Conflict, "不在上课签到时间");
 
         booking.Status = ClassRules.CheckedIn;

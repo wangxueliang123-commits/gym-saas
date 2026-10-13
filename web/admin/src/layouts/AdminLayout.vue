@@ -35,7 +35,13 @@ const menus = computed(() =>
     { path: "/coupons", title: "优惠券", show: can("coupon:view") },
     { path: "/campaigns", title: "活动", show: can("campaign:view") },
     { path: "/points", title: "积分", show: can("point:view") },
-    { path: "/messages", title: "消息", show: can("message:view") }
+    { path: "/messages", title: "消息", show: can("message:view") },
+    { path: "/employees", title: "员工", show: can("staff:view") },
+    { path: "/roles", title: "角色", show: can("role:view") },
+    { path: "/commissions", title: "提成", show: can("commission:view") },
+    { path: "/contracts", title: "合同", show: can("contract:view") },
+    { path: "/reports", title: "报表", show: can("report:view") },
+    { path: "/settings", title: "设置", show: can("settings:view") }
   ].filter((item) => item.show)
 );
 
@@ -68,11 +74,13 @@ function logout() {
 
 <style scoped>
 .shell {
-  min-height: 100vh;
+  height: 100vh;
 }
 .aside {
   background: #fff;
   border-right: 1px solid #e5e7eb;
+  height: 100vh;
+  overflow-y: auto;
 }
 .brand {
   padding: 18px 16px;

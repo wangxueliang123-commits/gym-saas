@@ -23,7 +23,7 @@ public class GymDbContext : DbContext, IGymDbContext
 {
     private static readonly HashSet<string> UnlimitedStrings = new(StringComparer.Ordinal)
     {
-        "Data", "Config", "Rule", "StoreScope", "TimeRule", "Before", "After", "Summary",
+        "Data", "Config", "Rule", "Rules", "StoreScope", "TimeRule", "Before", "After", "Summary",
         "Content", "PriceRule", "ResponseBody", "Remark", "Note"
     };
 

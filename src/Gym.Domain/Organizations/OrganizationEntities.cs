@@ -22,6 +22,7 @@ public class Store : TenantEntity
     public string? Address { get; set; }
     public string? Phone { get; set; }
     public string? BusinessHours { get; set; }
+    public string? Rules { get; set; }
     public string Status { get; set; } = Statuses.Active;
 }
 

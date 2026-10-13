@@ -92,6 +92,11 @@ public interface IWeChatMessageProvider
     Task<string> SendAsync(long memberId, string content, CancellationToken cancellationToken = default);
 }
 
+public interface IContractSigner
+{
+    Task<string> SignAsync(long contractId, string memberName, string content, CancellationToken cancellationToken = default);
+}
+
 public interface IDomainEventDispatcher
 {
     Task PublishAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default);
