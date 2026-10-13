@@ -28,7 +28,7 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
         var me = await Send(token, null, HttpMethod.Get, "/api/v1/auth/me");
         me.StatusCode.Should().Be(HttpStatusCode.OK);
         var meBody = await ReadData(me);
-        var storeId = meBody.GetProperty("stores")[0].GetProperty("id").GetInt64();
+        var storeId = ReadLong(meBody.GetProperty("stores")[0].GetProperty("id"));
         meBody.GetProperty("permissions").EnumerateArray().Select(item => item.GetString()).Should().Contain("member:view");
 
         var refreshed = await Send(token, null, HttpMethod.Post, "/api/v1/auth/refresh", new { refreshToken = refresh });
@@ -54,7 +54,7 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
         created.StatusCode.Should().Be(HttpStatusCode.OK);
         var member = await ReadData(created);
         member.GetProperty("phone").GetString().Should().Be("138****0000");
-        var memberId = member.GetProperty("id").GetInt64();
+        var memberId = ReadLong(member.GetProperty("id"));
         var qr = member.GetProperty("qrCode").GetString();
 
         var duplicate = await Send(frontToken, storeId, HttpMethod.Post, "/api/v1/admin/members", new { name = "李四", phone = "13800000000", gender = 2 });
@@ -79,7 +79,7 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
             sharedAcrossStores = false
         });
         cardTypeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        var cardTypeId = (await ReadData(cardTypeResponse)).GetProperty("id").GetInt64();
+        var cardTypeId = ReadLong((await ReadData(cardTypeResponse)).GetProperty("id"));
 
         var openBody = new
         {
@@ -99,11 +99,11 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
         opened.StatusCode.Should().Be(HttpStatusCode.OK);
         var openedBody = await ReadData(opened);
         openedBody.GetProperty("payStatus").GetString().Should().Be("paid");
-        var memberCardId = openedBody.GetProperty("memberCardId").GetInt64();
+        var memberCardId = ReadLong(openedBody.GetProperty("memberCardId"));
 
         var replay = await Send(frontToken, storeId, HttpMethod.Post, "/api/v1/admin/member-cards", openBody, idempotencyKey);
         replay.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await ReadData(replay)).GetProperty("memberCardId").GetInt64().Should().Be(memberCardId);
+        ReadLong((await ReadData(replay)).GetProperty("memberCardId")).Should().Be(memberCardId);
 
         var conflict = await Send(frontToken, storeId, HttpMethod.Post, "/api/v1/admin/member-cards", new
         {
@@ -165,6 +165,9 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
             request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
         return _client.SendAsync(request);
     }
+
+    private static long ReadLong(JsonElement element) =>
+        element.ValueKind == JsonValueKind.String ? long.Parse(element.GetString()!) : element.GetInt64();
 
     private static async Task<int> ReadCode(HttpResponseMessage response)
     {

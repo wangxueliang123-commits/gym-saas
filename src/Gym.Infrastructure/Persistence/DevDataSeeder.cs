@@ -1,4 +1,5 @@
 using Gym.Application.Abstractions;
+using Gym.Domain.Members;
 using Gym.Domain.Organizations;
 using Gym.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -110,6 +111,8 @@ public static class DevDataSeeder
             BaseSalary = 4000m,
             CreatedAt = now
         });
+        db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "高意向", CreatedAt = now });
+        db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "体验客户", CreatedAt = now });
         await db.SaveChangesAsync(cancellationToken);
     }
 

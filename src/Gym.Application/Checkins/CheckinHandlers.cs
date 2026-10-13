@@ -61,6 +61,10 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
     {
         var now = _time.GetUtcNow().UtcDateTime;
         var (member, preferredCard) = await FindMemberAsync(request, cancellationToken);
+        if (member.Status == Statuses.Blacklist)
+            throw new BusinessException(ErrorCodes.Conflict, "会员在黑名单中");
+        if (member.Status == Statuses.Disabled)
+            throw new BusinessException(ErrorCodes.Conflict, "会员已停用");
         var cards = preferredCard is null
             ? await _db.MemberCards.Include(c => c.CardType).Where(c => c.MemberId == member.Id).ToListAsync(cancellationToken)
             : new List<MemberCard> { preferredCard };

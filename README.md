@@ -97,6 +97,8 @@ ConnectionStrings__Sqlite="Data Source=gym-dev.db" \
 
 手机号默认脱敏。授予 `member:view-sensitive` 后返回明文。密钥只放在本机配置或环境变量中，`appsettings.Production.json` 里是空模板。
 
+JSON 里的 `long` 主键（雪花 ID）序列化成字符串，避免浏览器把 18 位整数读成不精确的数字。请求里字符串和数字都可以。管理后台登录后按权限显示会员、卡种、持卡菜单。
+
 后台任务：
 
 ```bash

@@ -2,6 +2,7 @@
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
+import { login } from "../api";
 
 const router = useRouter();
 const loading = ref(false);
@@ -14,21 +15,11 @@ const form = reactive({
 async function submit() {
   loading.value = true;
   try {
-    const response = await fetch("/api/v1/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form)
-    });
-    const body = await response.json();
-    if (!response.ok || body.code !== 0) {
-      ElMessage.error(body.message ?? "登录失败");
-      return;
-    }
-    sessionStorage.setItem("accessToken", body.data.accessToken);
+    await login(form.tenantCode, form.userName, form.password);
     ElMessage.success("登录成功");
     await router.push("/home");
-  } catch {
-    ElMessage.error("无法连接 API，请确认后端已在 http://localhost:5080 启动");
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "无法连接 API，请确认后端已在 http://localhost:5080 启动");
   } finally {
     loading.value = false;
   }

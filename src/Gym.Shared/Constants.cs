@@ -11,6 +11,8 @@ public static class Statuses
     public const string Depleted = "depleted";
     public const string Pending = "pending";
     public const string Paid = "paid";
+    public const string Blacklist = "blacklist";
+    public const string Ended = "ended";
 }
 
 public static class CardKinds

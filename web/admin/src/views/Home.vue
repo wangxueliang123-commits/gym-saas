@@ -1,8 +1,12 @@
+<script setup lang="ts">
+import { loadSession } from "../api";
+
+const user = loadSession()?.user;
+</script>
+
 <template>
-  <el-container style="min-height: 100vh">
-    <el-header>Gym SaaS 管理后台</el-header>
-    <el-main>
-      <el-empty description="登录骨架已接通。业务页面将按模块继续开发。" />
-    </el-main>
-  </el-container>
+  <el-card>
+    <h2>你好，{{ user?.displayName || user?.userName }}</h2>
+    <p>从左侧菜单进入会员、卡种和持卡。当前账号可见的菜单由权限点控制。</p>
+  </el-card>
 </template>
