@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Schedule = {
   id: string; templateName: string; coachName: string | null; startAt: string; endAt: string;
@@ -20,8 +20,7 @@ const statusText: Record<string, string> = {
 };
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return formatBeijing(value);
 }
 
 async function load() {

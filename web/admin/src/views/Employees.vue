@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Employee = {
   id: string; userId: string; userName: string; displayName: string | null; position: string | null;
@@ -36,7 +36,7 @@ function openEdit(row: Employee) {
     displayName: row.displayName ?? "",
     password: "",
     position: row.position ?? "",
-    hireDate: row.hireDate ? row.hireDate.slice(0, 10) : "",
+    hireDate: formatBeijing(row.hireDate, false),
     baseSalary: row.baseSalary,
     roleId: row.roleId ?? "",
     status: row.status
@@ -52,7 +52,7 @@ async function save() {
         body: {
           displayName: form.displayName,
           position: form.position,
-          hireDate: form.hireDate || null,
+          hireDate: form.hireDate ? beijingToIso(form.hireDate) : null,
           baseSalary: form.baseSalary,
           roleId: form.roleId,
           status: form.status
@@ -66,7 +66,7 @@ async function save() {
           displayName: form.displayName,
           password: form.password,
           position: form.position,
-          hireDate: form.hireDate || null,
+          hireDate: form.hireDate ? beijingToIso(form.hireDate) : null,
           baseSalary: form.baseSalary,
           roleId: form.roleId
         }

@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Tag = { id: string; name: string };
 type Card = { id: string; cardNo: string; cardName: string | null; status: string; remainTimes: number | null; endAt: string | null };
@@ -29,8 +29,7 @@ const bookingStatus: Record<string, string> = {
 };
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return formatBeijing(value);
 }
 
 async function load() {
@@ -125,7 +124,7 @@ onMounted(load);
     <h3>最近签到</h3>
     <el-table :data="member.recentCheckins">
       <el-table-column prop="method" label="方式" />
-      <el-table-column prop="checkinAt" label="时间" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatTime(row.checkinAt) }}</template></el-table-column>
     </el-table>
 
     <template v-if="can('member:edit')">

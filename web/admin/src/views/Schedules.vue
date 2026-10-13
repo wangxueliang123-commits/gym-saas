@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Template = { id: string; name: string; duration: number; capacity: number };
 type Coach = { id: string; name: string; position: string | null };
@@ -44,10 +44,7 @@ function today() {
 }
 
 function formatTime(value: string) {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime())
-    ? value
-    : parsed.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+  return formatBeijing(value);
 }
 
 function dayRange(value: string) {
@@ -73,7 +70,7 @@ async function create() {
       body: {
         courseTemplateId: form.courseTemplateId,
         coachId: form.coachId || null,
-        startAt: new Date(form.startAt).toISOString(),
+        startAt: beijingToIso(form.startAt),
         capacity: form.capacity
       }
     });

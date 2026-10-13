@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 const store = reactive({ name: "", address: "", phone: "", businessHours: "" });
 const tenant = reactive({ name: "", contactPhone: "", plan: "", expireAt: "" });
@@ -14,7 +14,7 @@ async function load() {
   tenant.name = tenantBody.name;
   tenant.contactPhone = tenantBody.contactPhone ?? "";
   tenant.plan = tenantBody.plan;
-  tenant.expireAt = tenantBody.expireAt ? tenantBody.expireAt.slice(0, 10) : "";
+  tenant.expireAt = formatBeijing(tenantBody.expireAt, false);
   Object.assign(rules, await api<typeof rules>("/admin/settings/rules"));
 }
 

@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Lead = { id: string; name: string; phone: string | null; source: string | null; ownerName: string | null; stage: string; nextFollowAt: string | null };
 type Funnel = { stage: string; count: number };
@@ -61,7 +61,7 @@ onMounted(load);
       <el-table-column prop="source" label="来源" />
       <el-table-column prop="ownerName" label="销售" />
       <el-table-column label="阶段"><template #default="{ row }">{{ stages[row.stage] || row.stage }}</template></el-table-column>
-      <el-table-column prop="nextFollowAt" label="下次跟进" />
+      <el-table-column label="下次跟进"><template #default="{ row }">{{ formatBeijing(row.nextFollowAt) }}</template></el-table-column>
     </el-table>
     <el-pagination layout="total, prev, pager, next" :total="total" :page-size="query.pageSize" :current-page="query.page" @current-change="(page: number) => { query.page = page; load(); }" />
   </el-card>

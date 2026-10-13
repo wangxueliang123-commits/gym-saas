@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Locker = {
   id: string;
@@ -24,9 +24,7 @@ const statusText: Record<string, string> = { idle: "空闲", occupied: "占用",
 const idle = computed(() => rows.value.filter((row) => row.status === "idle"));
 
 function formatTime(value: string | null) {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+  return formatBeijing(value);
 }
 
 async function load() {

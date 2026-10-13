@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Card = { id: string; memberId: string; cardNo: string; cardTypeName: string | null; status: string; remainTimes: number | null; endAt: string | null };
 type CardType = { id: string; name: string; price: number; status: string };
@@ -58,7 +58,7 @@ onMounted(load);
       <el-table-column prop="cardTypeName" label="卡种" />
       <el-table-column prop="status" label="状态" />
       <el-table-column prop="remainTimes" label="剩余次数" />
-      <el-table-column prop="endAt" label="到期" />
+      <el-table-column label="到期"><template #default="{ row }">{{ formatBeijing(row.endAt) }}</template></el-table-column>
     </el-table>
   </el-card>
   <el-dialog v-model="dialog" title="开卡" width="480px">

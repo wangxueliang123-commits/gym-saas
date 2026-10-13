@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Lead = { id: string; name: string; phone: string | null; source: string | null; ownerId: string | null; ownerName: string | null; stage: string; nextFollowAt: string | null };
 type Follow = { id: string; content: string; method: string | null; followAt: string };
@@ -79,7 +79,7 @@ onMounted(load);
       <el-descriptions-item label="手机号">{{ detail.lead.phone }}</el-descriptions-item>
       <el-descriptions-item label="来源">{{ detail.lead.source }}</el-descriptions-item>
       <el-descriptions-item label="销售">{{ detail.lead.ownerName }}</el-descriptions-item>
-      <el-descriptions-item label="下次跟进">{{ detail.lead.nextFollowAt }}</el-descriptions-item>
+      <el-descriptions-item label="下次跟进">{{ formatBeijing(detail.lead.nextFollowAt) }}</el-descriptions-item>
     </el-descriptions>
 
     <div v-if="can('sales:edit') && detail.lead.stage !== 'won'" class="assign">
@@ -102,7 +102,7 @@ onMounted(load);
     <el-table :data="detail.followUps">
       <el-table-column label="方式"><template #default="{ row }">{{ methods[row.method] || row.method }}</template></el-table-column>
       <el-table-column prop="content" label="内容" />
-      <el-table-column prop="followAt" label="时间" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatBeijing(row.followAt) }}</template></el-table-column>
     </el-table>
   </el-card>
 </template>

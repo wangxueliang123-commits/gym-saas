@@ -72,6 +72,21 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   return payload.data;
 }
 
+export function formatBeijing(value: string | null | undefined, withTime = true) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  if (!withTime) return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(date);
+  return date.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+}
+
+export function beijingToIso(value: string) {
+  if (!value) return value;
+  if (/[zZ]$|[+-]\d{2}:\d{2}$/.test(value)) return new Date(value).toISOString();
+  const wall = value.length === 10 ? `${value}T00:00:00` : value.length === 16 ? `${value}:00` : value;
+  return new Date(`${wall}+08:00`).toISOString();
+}
+
 export async function download(path: string, filename: string) {
   const session = loadSession();
   if (!session) throw new Error("请先登录");
