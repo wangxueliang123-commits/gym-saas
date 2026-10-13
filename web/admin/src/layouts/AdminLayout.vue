@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { useRouter } from "vue-router";
+import { can, clearSession, loadSession } from "../api";
+
+const router = useRouter();
+const session = computed(() => loadSession());
+const menus = computed(() =>
+  [
+    { path: "/home", title: "首页", show: true },
+    { path: "/members", title: "会员", show: can("member:view") },
+    { path: "/card-types", title: "卡种", show: can("card:view") },
+    { path: "/member-cards", title: "持卡", show: can("card:view") }
+  ].filter((item) => item.show)
+);
+
+function logout() {
+  clearSession();
+  router.push("/login");
+}
+</script>
+
+<template>
+  <el-container class="shell">
+    <el-aside width="200px" class="aside">
+      <div class="brand">健身房管理</div>
+      <el-menu :default-active="$route.path" router>
+        <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">{{ item.title }}</el-menu-item>
+      </el-menu>
+    </el-aside>
+    <el-container>
+      <el-header class="header">
+        <span>{{ session?.user.displayName || session?.user.userName }}</span>
+        <span class="store">{{ session?.user.stores[0]?.name }}</span>
+        <el-button link type="primary" @click="logout">退出</el-button>
+      </el-header>
+      <el-main>
+        <router-view />
+      </el-main>
+    </el-container>
+  </el-container>
+</template>
+
+<style scoped>
+.shell {
+  min-height: 100vh;
+}
+.aside {
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+}
+.brand {
+  padding: 18px 16px;
+  font-weight: 700;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+.store {
+  color: #667;
+  margin-right: auto;
+}
+</style>

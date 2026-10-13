@@ -125,6 +125,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+        JsonDefaults.Apply(options.JsonSerializerOptions);
     });
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -155,6 +156,8 @@ builder.Services.AddSwaggerGen(options =>
     }
 
     options.DocInclusionPredicate((doc, api) => string.Equals(api.GroupName, doc, StringComparison.OrdinalIgnoreCase));
+    options.MapType<long>(() => new OpenApiSchema { Type = "string", Format = "int64" });
+    options.MapType<long?>(() => new OpenApiSchema { Type = "string", Format = "int64", Nullable = true });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",

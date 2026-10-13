@@ -51,33 +51,41 @@ public sealed class MemberCardsController : AdminControllerBase
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/renew")]
-    public IActionResult Renew(long id) => Todo();
+    public async Task<IActionResult> Renew(long id, [FromBody] RenewMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/upgrade")]
-    public IActionResult Upgrade(long id) => Todo();
+    public async Task<IActionResult> Upgrade(long id, [FromBody] UpgradeMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/transfer")]
-    public IActionResult Transfer(long id) => Todo();
+    public async Task<IActionResult> Transfer(long id, [FromBody] TransferMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/leave")]
-    public IActionResult Leave(long id) => Todo();
+    public async Task<IActionResult> Leave(long id, [FromBody] LeaveMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/resume")]
-    public IActionResult Resume(long id) => Todo();
+    public async Task<IActionResult> Resume(long id, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(new ResumeMemberCardCommand(id), cancellationToken));
 
     [HasPermission(PermissionCodes.CardEdit)]
     [HttpPost("{id:long}/extend")]
-    public IActionResult Extend(long id) => Todo();
+    public async Task<IActionResult> Extend(long id, [FromBody] ExtendMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 
     [HasPermission(PermissionCodes.CardRefund)]
     [HttpPost("{id:long}/refund/preview")]
-    public IActionResult RefundPreview(long id) => Todo();
+    public async Task<IActionResult> RefundPreview(long id, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(new RefundPreviewQuery(id), cancellationToken));
 
     [HasPermission(PermissionCodes.CardRefund)]
     [HttpPost("{id:long}/refund")]
-    public IActionResult Refund(long id) => Todo();
+    public async Task<IActionResult> Refund(long id, [FromBody] RefundMemberCardCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 }

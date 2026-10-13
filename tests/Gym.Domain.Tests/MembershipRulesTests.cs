@@ -54,4 +54,28 @@ public class MembershipRulesTests
 
     [Fact]
     public void Phone_is_masked() => PhoneMask.Apply("13800000000").Should().Be("138****0000");
+
+    [Fact]
+    public void Unused_times_value_uses_remaining_count()
+    {
+        var card = new MemberCard { Status = Statuses.Active, RemainTimes = 4 };
+        var type = new CardType { Kind = CardKinds.Times, Times = 10, Price = 100 };
+        MembershipRules.UnusedValue(card, type, DateTime.UtcNow).Should().Be(40);
+    }
+
+    [Fact]
+    public void Unactivated_period_card_refunds_full_price()
+    {
+        var card = new MemberCard { Status = Statuses.Inactive, ActivateMode = ActivateModes.FirstCheckin };
+        var type = new CardType { Kind = CardKinds.Period, Price = 365, ValidDays = 365 };
+        MembershipRules.UnusedValue(card, type, DateTime.UtcNow).Should().Be(365);
+    }
+
+    [Fact]
+    public void Leave_over_allowance_is_rejected()
+    {
+        var type = new CardType { Kind = CardKinds.Period, LeaveDays = 7 };
+        var act = () => MembershipRules.EnsureLeaveAllowed(type, 5, 3);
+        act.Should().Throw<BusinessException>().Which.Code.Should().Be(ErrorCodes.Conflict);
+    }
 }

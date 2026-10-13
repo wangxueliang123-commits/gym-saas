@@ -22,13 +22,17 @@ public interface IGymDbContext
     DbSet<Member> Members { get; }
     DbSet<MemberTag> MemberTags { get; }
     DbSet<MemberTagLink> MemberTagLinks { get; }
+    DbSet<BodyTest> BodyTests { get; }
+    DbSet<HealthDeclaration> HealthDeclarations { get; }
     DbSet<CardType> CardTypes { get; }
     DbSet<MemberCard> MemberCards { get; }
     DbSet<CardOperation> CardOperations { get; }
+    DbSet<CardLeave> CardLeaves { get; }
     DbSet<Checkin> Checkins { get; }
     DbSet<Order> Orders { get; }
     DbSet<OrderItem> OrderItems { get; }
     DbSet<Payment> Payments { get; }
+    DbSet<Refund> Refunds { get; }
     DbSet<RevenueRecognition> RevenueRecognitions { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<IdempotencyRecord> IdempotencyRecords { get; }
