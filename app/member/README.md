@@ -9,3 +9,11 @@ npm run build:h5
 ```
 
 开发时 `npm run dev:h5`，接口代理到 `http://127.0.0.1:5080`。
+
+H5 路由基路径由环境变量 `UNI_H5_BASE` 决定，默认 `/`。挂到子路径时不用改 `manifest.json`：
+
+```bash
+UNI_H5_BASE=/m/ npm run build:h5
+```
+
+开发服务器同样读取该变量，例如 `UNI_H5_BASE=/m/ npm run dev:h5` 后访问 `http://127.0.0.1:5174/m/`。值会补上首尾斜杠。

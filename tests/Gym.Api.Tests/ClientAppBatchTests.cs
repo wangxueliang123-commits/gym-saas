@@ -125,6 +125,13 @@ public class ClientAppBatchTests : IClassFixture<GymApiFactory>
 
         var coachLogin = await Login("coach01", "Passw0rd!");
         var coachToken = coachLogin.GetProperty("accessToken").GetString()!;
+        var coachMe = await ReadData(await Send(coachToken, storeId, HttpMethod.Get, "/api/v1/auth/me"));
+        coachMe.GetProperty("roles").EnumerateArray().Select(item => item.GetString()).Should().Equal("coach");
+        coachMe.GetProperty("permissions").EnumerateArray().Select(item => item.GetString()).Should().BeEquivalentTo(
+            "member:view", "class:view", "class:book", "pt:view", "pt:book", "pt:complete", "sales:view", "sales:edit", "commission:view");
+        var coachDenied = await Send(coachToken, storeId, HttpMethod.Get, "/api/v1/admin/card-types");
+        coachDenied.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(coachDenied)).Should().Be(40303);
         var savedSlots = await ReadData(await Send(coachToken, storeId, HttpMethod.Put, "/api/v1/coach/schedule", new
         {
             slots = Enumerable.Range(1, 7).Select(day => new { weekday = day, startTime = "08:00", endTime = "21:00" }).ToArray()
