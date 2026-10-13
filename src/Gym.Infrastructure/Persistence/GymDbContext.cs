@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using Gym.Application.Abstractions;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Gym.Domain.Cards;
 using Gym.Domain.Checkins;
 using Gym.Domain.Classes;
@@ -133,14 +134,14 @@ public class GymDbContext : DbContext, IGymDbContext
             .HasForeignKey(p => p.OrderId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<Tenant>().HasIndex(t => t.Code).IsUnique().HasFilter("[IsDeleted] = 0");
-        modelBuilder.Entity<User>().HasIndex(u => new { u.TenantId, u.UserName }).IsUnique().HasFilter("[IsDeleted] = 0");
-        modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.PhoneHash }).IsUnique().HasFilter("[IsDeleted] = 0");
+        SoftDeleteUnique(modelBuilder.Entity<Tenant>().HasIndex(t => t.Code).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<User>().HasIndex(u => new { u.TenantId, u.UserName }).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.PhoneHash }).IsUnique());
         modelBuilder.Entity<Member>().HasIndex(m => m.QrCode);
-        modelBuilder.Entity<MemberCard>().HasIndex(c => c.CardNo).IsUnique().HasFilter("[IsDeleted] = 0");
-        modelBuilder.Entity<Order>().HasIndex(o => o.OrderNo).IsUnique().HasFilter("[IsDeleted] = 0");
-        modelBuilder.Entity<Permission>().HasIndex(p => p.Code).IsUnique().HasFilter("[IsDeleted] = 0");
-        modelBuilder.Entity<Role>().HasIndex(r => new { r.TenantId, r.Code }).IsUnique().HasFilter("[IsDeleted] = 0");
+        SoftDeleteUnique(modelBuilder.Entity<MemberCard>().HasIndex(c => c.CardNo).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<Order>().HasIndex(o => o.OrderNo).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<Permission>().HasIndex(p => p.Code).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<Role>().HasIndex(r => new { r.TenantId, r.Code }).IsUnique());
         modelBuilder.Entity<IdempotencyRecord>().HasIndex(i => new { i.TenantId, i.Key }).IsUnique();
         modelBuilder.Entity<RefreshToken>().HasIndex(t => t.TokenHash);
         modelBuilder.Entity<Permission>().HasQueryFilter(p => !p.IsDeleted);
@@ -271,8 +272,15 @@ public class GymDbContext : DbContext, IGymDbContext
             && (BypassStoreFilter || e.StoreId == 0 || e.StoreId == CurrentStoreId));
     }
 
-    private static void ApplyConventions(ModelBuilder modelBuilder)
+    private void SoftDeleteUnique<T>(IndexBuilder<T> index)
     {
+        if (Database.IsSqlServer())
+            index.HasFilter("[IsDeleted] = 0");
+    }
+
+    private void ApplyConventions(ModelBuilder modelBuilder)
+    {
+        var sqlServer = Database.IsSqlServer();
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
             foreach (var prop in entity.GetProperties())
@@ -281,9 +289,10 @@ public class GymDbContext : DbContext, IGymDbContext
                 {
                     prop.SetValueGeneratorFactory((_, _) => new SnowflakeValueGenerator());
                     prop.ValueGenerated = ValueGenerated.OnAdd;
-                    prop.SetAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.None);
+                    if (sqlServer)
+                        prop.SetAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.None);
                 }
-                if (prop.ClrType == typeof(DateTime) || prop.ClrType == typeof(DateTime?))
+                if (sqlServer && (prop.ClrType == typeof(DateTime) || prop.ClrType == typeof(DateTime?)))
                     prop.SetColumnType("datetime2");
                 if (prop.ClrType != typeof(string) || prop.GetMaxLength() is not null || UnlimitedStrings.Contains(prop.Name))
                     continue;

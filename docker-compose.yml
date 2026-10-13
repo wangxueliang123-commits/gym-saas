@@ -1,0 +1,10 @@
+# 本地 SQL Server。本机没有 Docker 时，开发环境可改用 Database__Provider=Sqlite，见 README。
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gym-saas-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "GymSaaS_Dev_Passw0rd!"
+    ports:
+      - "1433:1433"

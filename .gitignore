@@ -19,3 +19,6 @@ efbundle.exe
 
 .DS_Store
 *.log
+*.db
+*.db-shm
+*.db-wal

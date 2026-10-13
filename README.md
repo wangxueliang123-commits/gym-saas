@@ -74,6 +74,22 @@ dotnet run --project src/Gym.Api
 
 API 监听 `http://localhost:5080`，Swagger 在 `/swagger`。开发环境会在迁移后写入演示数据（`Seed:Enabled` 与 `Seed:Migrate` 见 `appsettings.Development.json`）。
 
+有 Docker 时可以先起 SQL Server，再用环境变量覆盖连接字符串（不要改生产配置）：
+
+```bash
+docker compose up -d
+ConnectionStrings__SqlServer="Server=localhost,1433;Database=GymSaaS;User Id=sa;Password=GymSaaS_Dev_Passw0rd!;TrustServerCertificate=True" \
+  dotnet run --project src/Gym.Api
+```
+
+没有 SQL Server / Docker 时，仅开发环境可以改用 SQLite。生产环境若设置 `Database:Provider=Sqlite` 会直接拒绝启动。SQLite 用当前模型建库（`EnsureCreated`），不执行 SQL Server 迁移。
+
+```bash
+Database__Provider=Sqlite \
+ConnectionStrings__Sqlite="Data Source=gym-dev.db" \
+  dotnet run --project src/Gym.Api
+```
+
 | 租户编码 | 用户名 | 密码 | 说明 |
 |---|---|---|---|
 | fitpro | frontdesk01 | Passw0rd! | 前台，含会员、卡务、签到权限 |
