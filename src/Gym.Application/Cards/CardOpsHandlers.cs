@@ -111,6 +111,8 @@ public sealed class RenewMemberCardHandler : IRequestHandler<RenewMemberCardComm
         var now = _time.GetUtcNow().UtcDateTime;
         var before = CardOps.Snap(card);
         ApplyRenewal(card, type, now);
+        if (type.Kind == CardKinds.PersonalTraining)
+            await PtPackageSync.AddLessonsAsync(_db, _tenant, card, type.Times ?? 0, cancellationToken);
         var order = CardOps.CreatePaidOrder(_db, _tenant, card.MemberId, type, paid, request.Payments, now, "card_renew");
         CardOps.WriteOp(_db, _tenant, card, "renew", paid, before, now);
         await _db.SaveChangesAsync(cancellationToken);
@@ -176,6 +178,10 @@ public sealed class UpgradeMemberCardHandler : IRequestHandler<UpgradeMemberCard
         card.EndAt = target.ValidDays > 0 ? now.AddDays(target.ValidDays) : null;
         card.Status = Statuses.Active;
         card.ActivateMode = ActivateModes.Immediate;
+        if (target.Kind == CardKinds.PersonalTraining)
+            await PtPackageSync.ResetAsync(_db, _tenant, card, target.Times ?? 0, cancellationToken);
+        else if (type.Kind == CardKinds.PersonalTraining)
+            await PtPackageSync.ClearRemainAsync(_db, card.Id, cancellationToken);
 
         Order? order = null;
         if (due > 0)
@@ -209,6 +215,12 @@ public sealed class TransferMemberCardHandler : IRequestHandler<TransferMemberCa
             ?? throw new BusinessException(ErrorCodes.MemberNotFound, "接收会员不存在");
         var before = CardOps.Snap(card);
         card.MemberId = target.Id;
+        if (type.Kind == CardKinds.PersonalTraining)
+        {
+            var packages = await _db.PtPackages.Where(item => item.MemberCardId == card.Id).ToListAsync(cancellationToken);
+            foreach (var package in packages)
+                package.MemberId = target.Id;
+        }
         CardOps.WriteOp(_db, _tenant, card, "transfer", 0, before, _time.GetUtcNow().UtcDateTime);
         await _db.SaveChangesAsync(cancellationToken);
         return CardTypeMapper.ToCardDto(card, type.Name, type.Kind);
@@ -379,6 +391,8 @@ public sealed class RefundMemberCardHandler : IRequestHandler<RefundMemberCardCo
         card.Status = Statuses.Refunded;
         card.RemainTimes = card.RemainTimes is null ? null : 0;
         card.Balance = 0;
+        if (type.Kind == CardKinds.PersonalTraining)
+            await PtPackageSync.ClearRemainAsync(_db, card.Id, cancellationToken);
         _db.Refunds.Add(new Refund
         {
             TenantId = card.TenantId,

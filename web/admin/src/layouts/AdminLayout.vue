@@ -1,16 +1,27 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { can, clearSession, loadSession } from "../api";
 
+const route = useRoute();
 const router = useRouter();
 const session = computed(() => loadSession());
+const active = computed(() => {
+  const path = route.path;
+  if (path.startsWith("/schedules")) return "/schedules";
+  if (path.startsWith("/members")) return "/members";
+  if (path.startsWith("/member-cards")) return "/member-cards";
+  return path;
+});
 const menus = computed(() =>
   [
     { path: "/home", title: "首页", show: true },
     { path: "/members", title: "会员", show: can("member:view") },
     { path: "/card-types", title: "卡种", show: can("card:view") },
-    { path: "/member-cards", title: "持卡", show: can("card:view") }
+    { path: "/member-cards", title: "持卡", show: can("card:view") },
+    { path: "/courses", title: "课程模板", show: can("class:view") },
+    { path: "/schedules", title: "排课", show: can("class:view") },
+    { path: "/pt", title: "私教", show: can("pt:view") }
   ].filter((item) => item.show)
 );
 
@@ -24,7 +35,7 @@ function logout() {
   <el-container class="shell">
     <el-aside width="200px" class="aside">
       <div class="brand">健身房管理</div>
-      <el-menu :default-active="$route.path" router>
+      <el-menu :default-active="active" router>
         <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">{{ item.title }}</el-menu-item>
       </el-menu>
     </el-aside>

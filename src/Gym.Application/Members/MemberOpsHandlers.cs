@@ -267,6 +267,18 @@ public sealed class MergeMembersHandler : IRequestHandler<MergeMembersCommand, M
         foreach (var order in orders)
             order.MemberId = target.Id;
 
+        var classBookings = await _db.ClassBookings.Where(item => item.MemberId == source.Id).ToListAsync(cancellationToken);
+        foreach (var booking in classBookings)
+            booking.MemberId = target.Id;
+
+        var lessons = await _db.PtLessons.Where(item => item.MemberId == source.Id).ToListAsync(cancellationToken);
+        foreach (var lesson in lessons)
+            lesson.MemberId = target.Id;
+
+        var packages = await _db.PtPackages.Where(item => item.MemberId == source.Id).ToListAsync(cancellationToken);
+        foreach (var package in packages)
+            package.MemberId = target.Id;
+
         var sourceLinks = await _db.MemberTagLinks.Where(item => item.MemberId == source.Id).ToListAsync(cancellationToken);
         var targetTagIds = await _db.MemberTagLinks.Where(item => item.MemberId == target.Id).Select(item => item.TagId).ToListAsync(cancellationToken);
         foreach (var link in sourceLinks)

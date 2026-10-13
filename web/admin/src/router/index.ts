@@ -16,7 +16,11 @@ export const router = createRouter({
         { path: "members/:id", component: () => import("../views/MemberDetail.vue"), meta: { perm: "member:view" } },
         { path: "card-types", component: () => import("../views/CardTypes.vue"), meta: { perm: "card:view" } },
         { path: "member-cards", component: () => import("../views/MemberCards.vue"), meta: { perm: "card:view" } },
-        { path: "member-cards/:id", component: () => import("../views/MemberCardDetail.vue"), meta: { perm: "card:view" } }
+        { path: "member-cards/:id", component: () => import("../views/MemberCardDetail.vue"), meta: { perm: "card:view" } },
+        { path: "courses", component: () => import("../views/Courses.vue"), meta: { perm: "class:view" } },
+        { path: "schedules", component: () => import("../views/Schedules.vue"), meta: { perm: "class:view" } },
+        { path: "schedules/:id", component: () => import("../views/ScheduleDetail.vue"), meta: { perm: "class:view" } },
+        { path: "pt", component: () => import("../views/Pt.vue"), meta: { perm: "pt:view" } }
       ]
     }
   ]

@@ -1,5 +1,6 @@
 using Gym.Domain.Cards;
 using Gym.Domain.Checkins;
+using Gym.Domain.Classes;
 using Gym.Domain.Finance;
 using Gym.Domain.Members;
 using Gym.Domain.Operations;
@@ -29,6 +30,11 @@ public interface IGymDbContext
     DbSet<CardOperation> CardOperations { get; }
     DbSet<CardLeave> CardLeaves { get; }
     DbSet<Checkin> Checkins { get; }
+    DbSet<CourseTemplate> CourseTemplates { get; }
+    DbSet<ClassSchedule> ClassSchedules { get; }
+    DbSet<ClassBooking> ClassBookings { get; }
+    DbSet<PtPackage> PtPackages { get; }
+    DbSet<PtLesson> PtLessons { get; }
     DbSet<Order> Orders { get; }
     DbSet<OrderItem> OrderItems { get; }
     DbSet<Payment> Payments { get; }

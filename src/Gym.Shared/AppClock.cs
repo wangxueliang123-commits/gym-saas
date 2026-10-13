@@ -10,6 +10,12 @@ public static class AppClock
         return TimeZoneInfo.ConvertTimeFromUtc(specified, China);
     }
 
+    public static DateTime ChinaToUtc(DateTime chinaLocal)
+    {
+        var unspecified = DateTime.SpecifyKind(chinaLocal, DateTimeKind.Unspecified);
+        return TimeZoneInfo.ConvertTimeToUtc(unspecified, China);
+    }
+
     private static TimeZoneInfo ResolveChina()
     {
         foreach (var id in new[] { "Asia/Shanghai", "China Standard Time" })
