@@ -3,6 +3,7 @@ using System.Text.Json;
 using FluentValidation;
 using Gym.Application.Abstractions;
 using Gym.Domain.Cards;
+using Gym.Domain.Classes;
 using Gym.Domain.Events;
 using Gym.Domain.Finance;
 using MediatR;
@@ -328,6 +329,11 @@ public sealed class OpenMemberCardHandler : IRequestHandler<OpenMemberCardComman
         });
 
         await _db.SaveChangesAsync(cancellationToken);
+        if (cardType.Kind == CardKinds.PersonalTraining)
+        {
+            PtPackageSync.Create(_db, _tenant, card, cardType.Times ?? 0);
+            await _db.SaveChangesAsync(cancellationToken);
+        }
         await _events.PublishAsync(new CardOpenedEvent(card.Id, member.Id, cardType.Id, now), cancellationToken);
         return new OpenMemberCardResult(order.Id, card.Id, Statuses.Paid);
     }
@@ -391,6 +397,66 @@ public sealed class GetMemberCardHandler : IRequestHandler<GetMemberCardQuery, M
             .Select(o => new CardOperationDto(o.Id, o.OpType, o.Amount, o.Before, o.After, o.CreatedAt, o.OperatorId))
             .ToListAsync(cancellationToken);
         return new MemberCardDetailDto(CardTypeMapper.ToCardDto(row.card, row.type?.Name, row.type?.Kind), ops);
+    }
+}
+
+internal static class PtPackageSync
+{
+    public static void Create(IGymDbContext db, ITenantContext tenant, MemberCard card, int lessons)
+    {
+        db.PtPackages.Add(new PtPackage
+        {
+            TenantId = tenant.TenantId,
+            StoreId = tenant.StoreId,
+            MemberId = card.MemberId,
+            MemberCardId = card.Id,
+            TotalLessons = lessons,
+            RemainLessons = lessons,
+            CreatedBy = tenant.UserId
+        });
+    }
+
+    public static async Task AddLessonsAsync(IGymDbContext db, ITenantContext tenant, MemberCard card, int lessons, CancellationToken cancellationToken)
+    {
+        var package = await db.PtPackages.FirstOrDefaultAsync(item => item.MemberCardId == card.Id, cancellationToken);
+        if (package is null)
+        {
+            db.PtPackages.Add(new PtPackage
+            {
+                TenantId = tenant.TenantId,
+                StoreId = card.StoreId,
+                MemberId = card.MemberId,
+                MemberCardId = card.Id,
+                TotalLessons = card.RemainTimes ?? lessons,
+                RemainLessons = card.RemainTimes ?? lessons,
+                CreatedBy = tenant.UserId
+            });
+            return;
+        }
+
+        package.TotalLessons += lessons;
+        package.RemainLessons += lessons;
+    }
+
+    public static async Task ResetAsync(IGymDbContext db, ITenantContext tenant, MemberCard card, int lessons, CancellationToken cancellationToken)
+    {
+        var package = await db.PtPackages.FirstOrDefaultAsync(item => item.MemberCardId == card.Id, cancellationToken);
+        if (package is null)
+        {
+            Create(db, tenant, card, lessons);
+            return;
+        }
+
+        package.MemberId = card.MemberId;
+        package.TotalLessons = lessons;
+        package.RemainLessons = lessons;
+    }
+
+    public static async Task ClearRemainAsync(IGymDbContext db, long memberCardId, CancellationToken cancellationToken)
+    {
+        var packages = await db.PtPackages.Where(item => item.MemberCardId == memberCardId).ToListAsync(cancellationToken);
+        foreach (var package in packages)
+            package.RemainLessons = 0;
     }
 }
 

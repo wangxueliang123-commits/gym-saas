@@ -2,47 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
 
-[Route("api/v1/admin/course-templates")]
-public sealed class CourseTemplatesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/class-schedules")]
-public sealed class ClassSchedulesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPost("batch")] public IActionResult Batch() => Todo();
-    [HttpPut("{id:long}")] public IActionResult Update(long id) => Todo();
-    [HttpPost("{id:long}/cancel")] public IActionResult Cancel(long id) => Todo();
-    [HttpGet("{id:long}/bookings")] public IActionResult Bookings(long id) => Todo();
-    [HttpPost("{id:long}/bookings")] public IActionResult Book(long id) => Todo();
-}
-
-[Route("api/v1/admin/class-bookings")]
-public sealed class ClassBookingsController : AdminControllerBase
-{
-    [HttpPost("{id:long}/checkin")] public IActionResult Checkin(long id) => Todo();
-    [HttpPost("{id:long}/cancel")] public IActionResult Cancel(long id) => Todo();
-}
-
-[Route("api/v1/admin/pt-packages")]
-public sealed class PtPackagesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-}
-
-[Route("api/v1/admin/pt-lessons")]
-public sealed class PtLessonsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPost("{id:long}/complete")] public IActionResult Complete(long id) => Todo();
-    [HttpPost("{id:long}/cancel")] public IActionResult Cancel(long id) => Todo();
-}
-
 [Route("api/v1/admin/leads")]
 public sealed class LeadsController : AdminControllerBase
 {

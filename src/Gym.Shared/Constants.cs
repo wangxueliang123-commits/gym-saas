@@ -77,6 +77,12 @@ public static class PermissionCodes
     public const string CardRefund = "card:refund";
     public const string CheckinCreate = "checkin:create";
     public const string CheckinView = "checkin:view";
+    public const string ClassView = "class:view";
+    public const string ClassEdit = "class:edit";
+    public const string ClassBook = "class:book";
+    public const string PtView = "pt:view";
+    public const string PtBook = "pt:book";
+    public const string PtComplete = "pt:complete";
 
     public static readonly IReadOnlyList<(string Code, string Name)> All =
     [
@@ -94,6 +100,12 @@ public static class PermissionCodes
         (CardOpen, "开卡"),
         (CardRefund, "退卡"),
         (CheckinCreate, "签到"),
-        (CheckinView, "查看签到")
+        (CheckinView, "查看签到"),
+        (ClassView, "查看团课"),
+        (ClassEdit, "排课和课程模板"),
+        (ClassBook, "预约和上课签到"),
+        (PtView, "查看私教"),
+        (PtBook, "预约私教"),
+        (PtComplete, "核销私教")
     ];
 }

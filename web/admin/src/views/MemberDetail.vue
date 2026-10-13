@@ -7,11 +7,12 @@ import { api, can } from "../api";
 type Tag = { id: string; name: string };
 type Card = { id: string; cardNo: string; cardName: string | null; status: string; remainTimes: number | null; endAt: string | null };
 type Checkin = { id: string; method: string; checkinAt: string };
+type Booking = { kind: string; id: string; title: string; startAt: string; status: string };
 type BodyTest = { id: string; height: number | null; weight: number | null; bodyFat: number | null; muscleMass: number | null; testAt: string };
 type Detail = {
   id: string; name: string; phone: string; gender: number; status: string; source: string | null;
   qrCode: string | null; emergencyContact: string | null; remark: string | null; healthContent: string | null;
-  tags: Tag[]; cards: Card[]; recentCheckins: Checkin[];
+  tags: Tag[]; cards: Card[]; recentCheckins: Checkin[]; bookings: Booking[];
 };
 
 const route = useRoute();
@@ -22,6 +23,15 @@ const tests = ref<BodyTest[]>([]);
 const selectedTags = ref<string[]>([]);
 const testForm = reactive({ height: undefined as number | undefined, weight: undefined as number | undefined, bodyFat: undefined as number | undefined, muscleMass: undefined as number | undefined });
 const sourceId = ref("");
+const bookingKind: Record<string, string> = { class: "团课", pt: "私教" };
+const bookingStatus: Record<string, string> = {
+  booked: "已预约", waitlist: "候补", cancelled: "已取消", checked_in: "已签到", noshow: "爽约", completed: "已核销"
+};
+
+function formatTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+}
 
 async function load() {
   const id = route.params.id as string;
@@ -54,7 +64,7 @@ async function mark(status: string) {
 }
 
 async function merge() {
-  await ElMessageBox.confirm("合并后被合并会员将被删除，持卡和签到会并入当前会员。", "合并会员");
+  await ElMessageBox.confirm("合并后被合并会员将被删除，持卡、签到和预约会并入当前会员。", "合并会员");
   await api(`/admin/members/${route.params.id}/merge`, { method: "POST", body: { sourceId: sourceId.value } });
   ElMessage.success("已合并");
   sourceId.value = "";
@@ -102,6 +112,14 @@ onMounted(load);
       <el-table-column prop="cardName" label="卡种" />
       <el-table-column prop="status" label="状态" />
       <el-table-column prop="remainTimes" label="剩余次数" />
+    </el-table>
+
+    <h3>预约</h3>
+    <el-table :data="member.bookings">
+      <el-table-column label="类型"><template #default="{ row }">{{ bookingKind[row.kind] || row.kind }}</template></el-table-column>
+      <el-table-column prop="title" label="课程" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatTime(row.startAt) }}</template></el-table-column>
+      <el-table-column label="状态"><template #default="{ row }">{{ bookingStatus[row.status] || row.status }}</template></el-table-column>
     </el-table>
 
     <h3>最近签到</h3>

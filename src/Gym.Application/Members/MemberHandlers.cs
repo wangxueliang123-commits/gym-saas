@@ -49,6 +49,8 @@ public record CheckinBriefDto(long Id, string Method, DateTime CheckinAt, DateTi
 
 public record TagDto(long Id, string Name);
 
+public record MemberBookingDto(string Kind, long Id, string Title, DateTime StartAt, string Status);
+
 public record MemberDetailDto(
     long Id,
     string Name,
@@ -65,7 +67,7 @@ public record MemberDetailDto(
     DateTime CreatedAt,
     IReadOnlyList<MemberCardBriefDto> Cards,
     IReadOnlyList<CheckinBriefDto> RecentCheckins,
-    IReadOnlyList<object> Bookings,
+    IReadOnlyList<MemberBookingDto> Bookings,
     IReadOnlyList<TagDto> Tags,
     string? Remark,
     string? HealthContent);
@@ -268,6 +270,25 @@ public sealed class GetMemberHandler : IRequestHandler<GetMemberQuery, MemberDet
             .Select(item => item.Content)
             .FirstOrDefaultAsync(cancellationToken);
 
+        var classBookings = await (
+            from booking in _db.ClassBookings.AsNoTracking()
+            join schedule in _db.ClassSchedules.AsNoTracking() on booking.ScheduleId equals schedule.Id
+            join template in _db.CourseTemplates.AsNoTracking() on schedule.CourseTemplateId equals template.Id into templates
+            from template in templates.DefaultIfEmpty()
+            where booking.MemberId == member.Id
+            orderby schedule.StartAt descending
+            select new MemberBookingDto("class", booking.Id, template != null ? template.Name : "团课", schedule.StartAt, booking.Status)
+        ).Take(20).ToListAsync(cancellationToken);
+
+        var ptBookings = await _db.PtLessons.AsNoTracking()
+            .Where(item => item.MemberId == member.Id)
+            .OrderByDescending(item => item.StartAt)
+            .Take(20)
+            .Select(item => new MemberBookingDto("pt", item.Id, "私教课", item.StartAt, item.Status))
+            .ToListAsync(cancellationToken);
+
+        var bookings = classBookings.Concat(ptBookings).OrderByDescending(item => item.StartAt).Take(20).ToList();
+
         return new MemberDetailDto(
             member.Id,
             member.Name,
@@ -284,7 +305,7 @@ public sealed class GetMemberHandler : IRequestHandler<GetMemberQuery, MemberDet
             member.CreatedAt,
             cards,
             checkins,
-            Array.Empty<object>(),
+            bookings,
             tags,
             member.Remark,
             health);
