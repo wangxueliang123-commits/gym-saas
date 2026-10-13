@@ -2,18 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
 
-[Route("api/v1/admin/leads")]
-public sealed class LeadsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpGet("funnel")] public IActionResult Funnel() => Todo();
-    [HttpPut("{id:long}")] public IActionResult Update(long id) => Todo();
-    [HttpPost("{id:long}/assign")] public IActionResult Assign(long id) => Todo();
-    [HttpPost("{id:long}/follow-ups")] public IActionResult FollowUp(long id) => Todo();
-    [HttpPost("{id:long}/convert")] public IActionResult Convert(long id) => Todo();
-}
-
 [Route("api/v1/admin/coupons")]
 public sealed class CouponsController : AdminControllerBase
 {
@@ -40,35 +28,6 @@ public sealed class MessagesController : AdminControllerBase
 public sealed class PointsController : AdminControllerBase
 {
     [HttpGet("ledgers")] public IActionResult Ledgers() => Todo();
-}
-
-[Route("api/v1/admin/orders")]
-public sealed class OrdersController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpGet("{id:long}")] public IActionResult Get(long id) => Todo();
-    [HttpPost("{id:long}/pay")] public IActionResult Pay(long id) => Todo();
-    [HttpPost("{id:long}/refunds")] public IActionResult Refund(long id) => Todo();
-}
-
-[Route("api/v1/admin/pos")]
-public sealed class PosController : AdminControllerBase
-{
-    [HttpPost("checkout")] public IActionResult Checkout() => Todo();
-}
-
-[Route("api/v1/admin/settlements")]
-public sealed class SettlementsController : AdminControllerBase
-{
-    [HttpGet("daily")] public IActionResult Daily() => Todo();
-    [HttpPost("daily")] public IActionResult SubmitDaily() => Todo();
-}
-
-[Route("api/v1/admin/finance")]
-public sealed class FinanceController : AdminControllerBase
-{
-    [HttpGet("revenue")] public IActionResult Revenue() => Todo();
-    [HttpGet("deferred-revenue")] public IActionResult Deferred() => Todo();
 }
 
 [Route("api/v1/admin/employees")]

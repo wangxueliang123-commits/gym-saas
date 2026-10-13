@@ -11,6 +11,8 @@ const active = computed(() => {
   if (path.startsWith("/schedules")) return "/schedules";
   if (path.startsWith("/members")) return "/members";
   if (path.startsWith("/member-cards")) return "/member-cards";
+  if (path.startsWith("/leads")) return "/leads";
+  if (path.startsWith("/orders")) return "/orders";
   return path;
 });
 const menus = computed(() =>
@@ -21,7 +23,11 @@ const menus = computed(() =>
     { path: "/member-cards", title: "持卡", show: can("card:view") },
     { path: "/courses", title: "课程模板", show: can("class:view") },
     { path: "/schedules", title: "排课", show: can("class:view") },
-    { path: "/pt", title: "私教", show: can("pt:view") }
+    { path: "/pt", title: "私教", show: can("pt:view") },
+    { path: "/leads", title: "线索", show: can("sales:view") },
+    { path: "/orders", title: "订单", show: can("order:view") },
+    { path: "/pos", title: "收银", show: can("order:pay") },
+    { path: "/finance", title: "财务", show: can("finance:view") }
   ].filter((item) => item.show)
 );
 

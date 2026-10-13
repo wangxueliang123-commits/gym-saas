@@ -83,6 +83,13 @@ public static class PermissionCodes
     public const string PtView = "pt:view";
     public const string PtBook = "pt:book";
     public const string PtComplete = "pt:complete";
+    public const string SalesView = "sales:view";
+    public const string SalesEdit = "sales:edit";
+    public const string OrderView = "order:view";
+    public const string OrderPay = "order:pay";
+    public const string OrderRefund = "order:refund";
+    public const string FinanceView = "finance:view";
+    public const string FinanceSettle = "finance:settle";
 
     public static readonly IReadOnlyList<(string Code, string Name)> All =
     [
@@ -106,6 +113,25 @@ public static class PermissionCodes
         (ClassBook, "预约和上课签到"),
         (PtView, "查看私教"),
         (PtBook, "预约私教"),
-        (PtComplete, "核销私教")
+        (PtComplete, "核销私教"),
+        (SalesView, "查看线索"),
+        (SalesEdit, "跟进和分配线索"),
+        (OrderView, "查看订单"),
+        (OrderPay, "收款"),
+        (OrderRefund, "退款"),
+        (FinanceView, "查看营收和日结"),
+        (FinanceSettle, "提交日结")
     ];
+}
+
+public static class LeadStages
+{
+    public const string New = "new";
+    public const string Following = "following";
+    public const string Trial = "trial";
+    public const string Won = "won";
+    public const string Lost = "lost";
+    public const string Pool = "pool";
+
+    public static readonly string[] All = [New, Following, Trial, Won, Lost, Pool];
 }
