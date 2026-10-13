@@ -1,0 +1,12 @@
+{
+  "name": "FitPro 会员",
+  "appid": "",
+  "description": "健身房会员端",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "h5": {
+    "title": "FitPro 会员",
+    "router": { "mode": "hash" }
+  }
+}

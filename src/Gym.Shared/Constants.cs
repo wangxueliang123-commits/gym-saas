@@ -54,6 +54,7 @@ public static class PayChannels
 public static class RoleCodes
 {
     public const string FrontDesk = "frontdesk";
+    public const string Coach = "coach";
     public const string Viewer = "viewer";
     public const string Headquarters = "headquarters";
     public const string Boss = "boss";

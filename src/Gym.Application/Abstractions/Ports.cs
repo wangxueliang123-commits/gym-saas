@@ -7,6 +7,7 @@ public interface ITenantContext
     long TenantId { get; }
     long StoreId { get; }
     long UserId { get; }
+    string Actor { get; }
     bool BypassStoreFilter { get; }
     bool IsAuthenticated { get; }
     string? IpAddress { get; }
@@ -39,7 +40,8 @@ public sealed record TokenDescriptor(
     long TenantId,
     IReadOnlyCollection<string> Roles,
     IReadOnlyCollection<string> Permissions,
-    IReadOnlyCollection<long> StoreIds);
+    IReadOnlyCollection<long> StoreIds,
+    string Actor = "staff");
 
 public sealed record AccessToken(string Token, int ExpiresInSeconds);
 
@@ -123,6 +125,7 @@ public sealed class SystemTenantContext : ITenantContext
     public long TenantId => 0;
     public long StoreId => 0;
     public long UserId => 0;
+    public string Actor => "staff";
     public bool BypassStoreFilter => true;
     public bool IsAuthenticated => false;
     public string? IpAddress => null;

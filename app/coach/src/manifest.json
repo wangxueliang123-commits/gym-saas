@@ -1,0 +1,12 @@
+{
+  "name": "FitPro 教练",
+  "appid": "",
+  "description": "健身房教练端",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "h5": {
+    "title": "FitPro 教练",
+    "router": { "mode": "hash" }
+  }
+}
