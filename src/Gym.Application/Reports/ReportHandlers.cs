@@ -135,7 +135,11 @@ internal sealed class ReportReader
         var newMembers = await _db.Members.CountAsync(item => item.CreatedAt >= start && item.CreatedAt < end, cancellationToken);
         var checkins = await _db.Checkins.CountAsync(item => item.CheckinAt >= start && item.CheckinAt < end, cancellationToken);
         var bookings = await _db.ClassBookings.CountAsync(item => item.BookedAt >= start && item.BookedAt < end, cancellationToken);
-        var received = FinanceRules.Round(await _db.Payments.Where(item => item.Status == Statuses.Paid && item.PaidAt != null && item.PaidAt >= start && item.PaidAt < end).SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0);
+        var amounts = await _db.Payments.AsNoTracking()
+            .Where(item => item.Status == Statuses.Paid && item.PaidAt != null && item.PaidAt >= start && item.PaidAt < end)
+            .Select(item => item.Amount)
+            .ToListAsync(cancellationToken);
+        var received = FinanceRules.Round(amounts.Sum());
         var activeCards = await _db.MemberCards.CountAsync(item => item.Status == Statuses.Active, cancellationToken);
         return new DashboardDto(newMembers, checkins, bookings, received, activeCards);
     }
