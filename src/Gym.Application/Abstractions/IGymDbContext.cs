@@ -1,0 +1,38 @@
+using Gym.Domain.Cards;
+using Gym.Domain.Checkins;
+using Gym.Domain.Finance;
+using Gym.Domain.Members;
+using Gym.Domain.Operations;
+using Gym.Domain.Organizations;
+using Gym.Domain.Security;
+using Microsoft.EntityFrameworkCore;
+
+namespace Gym.Application.Abstractions;
+
+public interface IGymDbContext
+{
+    DbSet<Tenant> Tenants { get; }
+    DbSet<Store> Stores { get; }
+    DbSet<User> Users { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<Permission> Permissions { get; }
+    DbSet<UserRole> UserRoles { get; }
+    DbSet<RolePermission> RolePermissions { get; }
+    DbSet<Employee> Employees { get; }
+    DbSet<Member> Members { get; }
+    DbSet<MemberTag> MemberTags { get; }
+    DbSet<MemberTagLink> MemberTagLinks { get; }
+    DbSet<CardType> CardTypes { get; }
+    DbSet<MemberCard> MemberCards { get; }
+    DbSet<CardOperation> CardOperations { get; }
+    DbSet<Checkin> Checkins { get; }
+    DbSet<Order> Orders { get; }
+    DbSet<OrderItem> OrderItems { get; }
+    DbSet<Payment> Payments { get; }
+    DbSet<RevenueRecognition> RevenueRecognitions { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<IdempotencyRecord> IdempotencyRecords { get; }
+    DbSet<AuditLog> AuditLogs { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

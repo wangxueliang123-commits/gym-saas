@@ -1,0 +1,22 @@
+<Window x:Class="Gym.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="健身房前台"
+        Height="460"
+        Width="480"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="28">
+        <StackPanel>
+            <TextBlock Text="Gym SaaS 前台" FontSize="24" FontWeight="Bold" />
+            <TextBlock Margin="0,8,0,0" Foreground="#666" Text="签到、开卡、收银的 Windows 客户端骨架" />
+            <TextBlock Margin="0,20,0,4" Text="租户编码" />
+            <TextBox Text="{Binding TenantCode, UpdateSourceTrigger=PropertyChanged}" Height="28" />
+            <TextBlock Margin="0,12,0,4" Text="用户名" />
+            <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" Height="28" />
+            <TextBlock Margin="0,12,0,4" Text="密码" />
+            <PasswordBox x:Name="PasswordBox" Height="28" PasswordChanged="OnPasswordChanged" />
+            <Button Margin="0,18,0,0" Height="34" Content="登录" Command="{Binding LoginCommand}" />
+            <TextBlock Margin="0,16,0,0" Text="{Binding Status}" TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</Window>
