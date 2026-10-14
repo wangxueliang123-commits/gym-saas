@@ -5,6 +5,7 @@ using Gym.Domain.Finance;
 using Gym.Domain.Members;
 using Gym.Domain.Operations;
 using Gym.Domain.Organizations;
+using Gym.Domain.Sales;
 using Gym.Domain.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +36,9 @@ public interface IGymDbContext
     DbSet<ClassBooking> ClassBookings { get; }
     DbSet<PtPackage> PtPackages { get; }
     DbSet<PtLesson> PtLessons { get; }
+    DbSet<Lead> Leads { get; }
+    DbSet<LeadFollowUp> LeadFollowUps { get; }
+    DbSet<DailySettlement> DailySettlements { get; }
     DbSet<Order> Orders { get; }
     DbSet<OrderItem> OrderItems { get; }
     DbSet<Payment> Payments { get; }

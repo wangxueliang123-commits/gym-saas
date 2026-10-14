@@ -35,7 +35,9 @@ public class ClassPtBatchTests : IClassFixture<GymApiFactory>
         var templateId = ReadLong((await ReadData(template)).GetProperty("id"));
 
         var coaches = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/class-schedules/coaches");
-        var coachId = ReadLong((await ReadData(coaches))[0].GetProperty("id"));
+        var coachRows = (await ReadData(coaches)).EnumerateArray().ToArray();
+        coachRows.Should().Contain(item => item.GetProperty("name").GetString() == "教练李明" && item.GetProperty("position").GetString() == "教练");
+        var coachId = ReadLong(coachRows.Single(item => item.GetProperty("position").GetString() == "教练").GetProperty("id"));
 
         var tomorrow = DateTime.UtcNow.AddDays(1);
         var schedule = await Send(token, storeId, HttpMethod.Post, "/api/v1/admin/class-schedules", new
@@ -45,7 +47,14 @@ public class ClassPtBatchTests : IClassFixture<GymApiFactory>
             startAt = tomorrow,
             capacity = 1
         });
-        var scheduleId = ReadLong((await ReadData(schedule)).GetProperty("id"));
+        var scheduleBody = await ReadData(schedule);
+        scheduleBody.GetProperty("templateName").GetString().Should().Be("燃脂操");
+        scheduleBody.GetProperty("coachName").GetString().Should().Be("教练李明");
+        var scheduleId = ReadLong(scheduleBody.GetProperty("id"));
+        var listed = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/class-schedules");
+        var listedItem = (await ReadData(listed)).EnumerateArray().Single(item => ReadLong(item.GetProperty("id")) == scheduleId);
+        listedItem.GetProperty("templateName").GetString().Should().Be("燃脂操");
+        listedItem.GetProperty("coachName").GetString().Should().Be("教练李明");
 
         var closed = await Send(token, storeId, HttpMethod.Post, "/api/v1/admin/class-schedules", new
         {
@@ -200,9 +209,9 @@ public class ClassPtBatchTests : IClassFixture<GymApiFactory>
         renewedPackage.GetProperty("remainLessons").GetInt32().Should().Be(7);
         renewedPackage.GetProperty("totalLessons").GetInt32().Should().Be(8);
 
-        var leads = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/leads");
-        leads.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(leads)).Should().Be(50100);
+        var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/coupons");
+        coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
+        (await ReadCode(coupons)).Should().Be(50100);
     }
 
     private async Task<long> CreateMember(string token, long storeId, string name, string phone)

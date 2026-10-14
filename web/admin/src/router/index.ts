@@ -20,7 +20,13 @@ export const router = createRouter({
         { path: "courses", component: () => import("../views/Courses.vue"), meta: { perm: "class:view" } },
         { path: "schedules", component: () => import("../views/Schedules.vue"), meta: { perm: "class:view" } },
         { path: "schedules/:id", component: () => import("../views/ScheduleDetail.vue"), meta: { perm: "class:view" } },
-        { path: "pt", component: () => import("../views/Pt.vue"), meta: { perm: "pt:view" } }
+        { path: "pt", component: () => import("../views/Pt.vue"), meta: { perm: "pt:view" } },
+        { path: "leads", component: () => import("../views/Leads.vue"), meta: { perm: "sales:view" } },
+        { path: "leads/:id", component: () => import("../views/LeadDetail.vue"), meta: { perm: "sales:view" } },
+        { path: "orders", component: () => import("../views/Orders.vue"), meta: { perm: "order:view" } },
+        { path: "orders/:id", component: () => import("../views/OrderDetail.vue"), meta: { perm: "order:view" } },
+        { path: "pos", component: () => import("../views/Pos.vue"), meta: { perm: "order:pay" } },
+        { path: "finance", component: () => import("../views/Finance.vue"), meta: { perm: "finance:view" } }
       ]
     }
   ]
