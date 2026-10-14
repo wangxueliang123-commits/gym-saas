@@ -12,6 +12,7 @@ export const router = createRouter({
       children: [
         { path: "", redirect: "/home" },
         { path: "home", component: () => import("../views/Home.vue") },
+        { path: "desk", component: () => import("../views/Desk.vue"), meta: { anyPerm: ["order:pay", "card:edit"] } },
         { path: "members", component: () => import("../views/Members.vue"), meta: { perm: "member:view" } },
         { path: "members/:id", component: () => import("../views/MemberDetail.vue"), meta: { perm: "member:view" } },
         { path: "card-types", component: () => import("../views/CardTypes.vue"), meta: { perm: "card:view" } },
@@ -51,5 +52,7 @@ router.beforeEach((to) => {
   if (!loadSession()) return "/login";
   const perm = to.meta.perm as string | undefined;
   if (perm && !can(perm)) return "/home";
+  const anyPerm = to.meta.anyPerm as string[] | undefined;
+  if (anyPerm && !anyPerm.some((item) => can(item))) return "/home";
   return true;
 });

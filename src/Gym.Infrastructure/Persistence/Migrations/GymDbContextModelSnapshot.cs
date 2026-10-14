@@ -882,6 +882,9 @@ namespace Gym.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<long?>("MemberCouponId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("MemberId")
                         .HasColumnType("bigint");
 
@@ -898,6 +901,9 @@ namespace Gym.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("PaidAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("SalesId")
                         .HasColumnType("bigint");
@@ -1117,6 +1123,9 @@ namespace Gym.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<long>("MemberCardId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("OrderId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("RecognizedAt")

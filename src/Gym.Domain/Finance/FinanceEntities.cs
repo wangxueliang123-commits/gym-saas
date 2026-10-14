@@ -14,6 +14,8 @@ public class Order : TenantEntity
     public decimal PaidAmount { get; set; }
     public string Status { get; set; } = Statuses.Pending;
     public long? SalesId { get; set; }
+    public string? Remark { get; set; }
+    public long? MemberCouponId { get; set; }
     public List<OrderItem> Items { get; set; } = new();
     public List<Payment> Payments { get; set; } = new();
 }
@@ -57,6 +59,7 @@ public class RevenueRecognition : TenantEntity
 {
     public long MemberCardId { get; set; }
     public string SourceType { get; set; } = "";
+    public long? OrderId { get; set; }
     public decimal Amount { get; set; }
     public DateTime RecognizedAt { get; set; }
 }

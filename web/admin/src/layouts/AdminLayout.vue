@@ -17,6 +17,7 @@ const active = computed(() => {
 });
 const menus = computed(() =>
   [
+    { path: "/desk", title: "前台消费", show: can("order:pay") || can("card:edit") },
     { path: "/home", title: "首页", show: true },
     { path: "/members", title: "会员", show: can("member:view") },
     { path: "/card-types", title: "卡种", show: can("card:view") },

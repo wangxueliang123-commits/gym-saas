@@ -100,6 +100,7 @@ public sealed class IdempotencyMiddleware
         return path.Contains("/member-cards")
             || path.Contains("/orders")
             || path.Contains("/refund")
-            || path.Contains("/pos/checkout");
+            || path.Contains("/pos/checkout")
+            || path.Contains("/desk/");
     }
 }
