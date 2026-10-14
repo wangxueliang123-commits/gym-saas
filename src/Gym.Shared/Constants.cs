@@ -98,6 +98,14 @@ public static class PermissionCodes
     public const string DeviceEdit = "device:edit";
     public const string ProductView = "product:view";
     public const string ProductEdit = "product:edit";
+    public const string CouponView = "coupon:view";
+    public const string CouponIssue = "coupon:issue";
+    public const string CampaignView = "campaign:view";
+    public const string CampaignEdit = "campaign:edit";
+    public const string PointView = "point:view";
+    public const string PointAdjust = "point:adjust";
+    public const string MessageView = "message:view";
+    public const string MessageSend = "message:send";
 
     public static readonly IReadOnlyList<(string Code, string Name)> All =
     [
@@ -136,7 +144,15 @@ public static class PermissionCodes
         (DeviceView, "查看设备"),
         (DeviceEdit, "管理设备和远程开门"),
         (ProductView, "查看商品"),
-        (ProductEdit, "商品和库存")
+        (ProductEdit, "商品和库存"),
+        (CouponView, "查看优惠券"),
+        (CouponIssue, "发放优惠券"),
+        (CampaignView, "查看营销活动"),
+        (CampaignEdit, "管理营销活动"),
+        (PointView, "查看积分"),
+        (PointAdjust, "调整积分"),
+        (MessageView, "查看消息"),
+        (MessageSend, "发送消息")
     ];
 }
 
@@ -163,6 +179,48 @@ public static class StockChangeTypes
     public const string Out = "out";
     public const string Check = "check";
     public const string Sale = "sale";
+}
+
+public static class CouponTypes
+{
+    public const string Cash = "cash";
+    public const string Discount = "discount";
+    public static readonly string[] All = [Cash, Discount];
+}
+
+public static class CouponStatuses
+{
+    public const string Unused = "unused";
+    public const string Used = "used";
+}
+
+public static class CampaignTypes
+{
+    public const string Group = "group";
+    public const string Flash = "flash";
+    public const string Referral = "referral";
+    public static readonly string[] All = [Group, Flash, Referral];
+}
+
+public static class CampaignStatuses
+{
+    public const string Draft = "draft";
+    public const string Online = "online";
+    public const string Offline = "offline";
+    public static readonly string[] Publish = [Online, Offline];
+}
+
+public static class MessageChannels
+{
+    public const string Sms = "sms";
+    public const string Wechat = "wechat";
+    public static readonly string[] All = [Sms, Wechat];
+}
+
+public static class MessageSendStatuses
+{
+    public const string Sent = "sent";
+    public const string Failed = "failed";
 }
 
 public static class LeadStages

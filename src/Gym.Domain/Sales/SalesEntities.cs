@@ -62,3 +62,23 @@ public class PointLedger : TenantEntity
     public string? Reason { get; set; }
     public int Balance { get; set; }
 }
+
+[Table("MessageTemplates")]
+public class MessageTemplate : TenantEntity
+{
+    public string Name { get; set; } = "";
+    public string Channel { get; set; } = "";
+    public string? Content { get; set; }
+    public string Status { get; set; } = Statuses.Active;
+}
+
+[Table("MessageSends")]
+public class MessageSend : TenantEntity
+{
+    public long TemplateId { get; set; }
+    public long? MemberId { get; set; }
+    public string Channel { get; set; } = "";
+    public string? Target { get; set; }
+    public string Status { get; set; } = MessageSendStatuses.Failed;
+    public string? ProviderRef { get; set; }
+}

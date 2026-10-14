@@ -2,34 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
 
-[Route("api/v1/admin/coupons")]
-public sealed class CouponsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPost("{id:long}/issue")] public IActionResult Issue(long id) => Todo();
-}
-
-[Route("api/v1/admin/campaigns")]
-public sealed class CampaignsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPatch("{id:long}/status")] public IActionResult Status(long id) => Todo();
-}
-
-[Route("api/v1/admin/messages")]
-public sealed class MessagesController : AdminControllerBase
-{
-    [HttpPost("broadcast")] public IActionResult Broadcast() => Todo();
-}
-
-[Route("api/v1/admin/points")]
-public sealed class PointsController : AdminControllerBase
-{
-    [HttpGet("ledgers")] public IActionResult Ledgers() => Todo();
-}
-
 [Route("api/v1/admin/employees")]
 public sealed class EmployeesController : AdminControllerBase
 {

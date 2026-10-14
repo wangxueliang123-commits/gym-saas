@@ -22,6 +22,8 @@ public static class DependencyInjection
         services.AddSingleton<IDomainEventDispatcher, LoggingDomainEventDispatcher>();
         services.AddSingleton<IDeviceAdapter, NullDeviceAdapter>();
         services.AddSingleton<IPaymentGateway, NullPaymentGateway>();
+        services.AddSingleton<ISmsProvider, StubSmsProvider>();
+        services.AddSingleton<IWeChatMessageProvider, StubWeChatMessageProvider>();
 
         var redis = configuration.GetConnectionString("Redis");
         if (string.IsNullOrWhiteSpace(redis))

@@ -30,7 +30,11 @@ export const router = createRouter({
         { path: "lockers", component: () => import("../views/Lockers.vue"), meta: { perm: "locker:view" } },
         { path: "venues", component: () => import("../views/Venues.vue"), meta: { perm: "venue:view" } },
         { path: "devices", component: () => import("../views/Devices.vue"), meta: { perm: "device:view" } },
-        { path: "products", component: () => import("../views/Products.vue"), meta: { perm: "product:view" } }
+        { path: "products", component: () => import("../views/Products.vue"), meta: { perm: "product:view" } },
+        { path: "coupons", component: () => import("../views/Coupons.vue"), meta: { perm: "coupon:view" } },
+        { path: "campaigns", component: () => import("../views/Campaigns.vue"), meta: { perm: "campaign:view" } },
+        { path: "points", component: () => import("../views/Points.vue"), meta: { perm: "point:view" } },
+        { path: "messages", component: () => import("../views/Messages.vue"), meta: { perm: "message:view" } }
       ]
     }
   ]

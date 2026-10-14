@@ -5,11 +5,13 @@ import { ElMessage } from "element-plus";
 import { api } from "../api";
 
 type Product = { id: string; name: string; price: number; stock: number };
+type MemberCoupon = { id: string; name: string; type: string; value: number; threshold: number; status: string };
 
 const channels: Record<string, string> = { wechat: "微信", alipay: "支付宝", cash: "现金", pos: "POS", balance: "储值余额" };
 const router = useRouter();
 const products = ref<Product[]>([]);
-const form = reactive({ memberId: "", productId: "", itemType: "retail", qty: 1, price: 0 });
+const coupons = ref<MemberCoupon[]>([]);
+const form = reactive({ memberId: "", productId: "", itemType: "retail", qty: 1, price: 0, memberCouponId: "" });
 const lines = ref([{ channel: "cash", amount: 0 }, { channel: "wechat", amount: 0 }]);
 
 watch(
@@ -25,6 +27,22 @@ watch(
   }
 );
 
+function couponLabel(item: MemberCoupon) {
+  const benefit = item.type === "discount" ? `减${item.value}%` : `减${item.value}元`;
+  return `${item.name} · 满${item.threshold}${benefit}`;
+}
+
+async function loadCoupons() {
+  coupons.value = [];
+  form.memberCouponId = "";
+  if (!form.memberId) return;
+  try {
+    coupons.value = await api<MemberCoupon[]>(`/admin/member-coupons?memberId=${form.memberId}&status=unused`);
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "优惠券加载失败");
+  }
+}
+
 async function checkout() {
   try {
     const result = await api<{ orderId: string; status: string }>("/admin/pos/checkout", {
@@ -32,6 +50,7 @@ async function checkout() {
       idempotent: true,
       body: {
         memberId: form.memberId || null,
+        memberCouponId: form.memberCouponId || null,
         items: [{ itemType: form.itemType, itemId: form.productId || null, qty: form.qty, price: form.price }],
         payments: lines.value.filter((line) => line.amount > 0)
       }
@@ -52,7 +71,17 @@ onMounted(async () => {
   <el-card>
     <template #header>前台收银</template>
     <el-form label-width="90px" style="max-width: 520px">
-      <el-form-item label="会员 ID"><el-input v-model="form.memberId" placeholder="余额支付时必填" /></el-form-item>
+      <el-form-item label="会员 ID">
+        <div class="pay-line">
+          <el-input v-model="form.memberId" placeholder="余额支付或用券时必填" @change="loadCoupons" />
+          <el-button @click="loadCoupons">查询优惠券</el-button>
+        </div>
+      </el-form-item>
+      <el-form-item label="优惠券">
+        <el-select v-model="form.memberCouponId" clearable placeholder="不使用" style="width: 100%">
+          <el-option v-for="item in coupons" :key="item.id" :label="couponLabel(item)" :value="item.id" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="商品">
         <el-select v-model="form.productId" clearable placeholder="不选则按自定义项目收款" style="width: 100%">
           <el-option v-for="item in products" :key="item.id" :label="`${item.name} · ${item.price}元 · 库存${item.stock}`" :value="item.id" />
