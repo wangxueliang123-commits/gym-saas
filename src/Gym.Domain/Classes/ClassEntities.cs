@@ -57,3 +57,22 @@ public class PtLesson : TenantEntity
     public DateTime? ConfirmedByMemberAt { get; set; }
     public string? Note { get; set; }
 }
+
+[Table("CoachSlots")]
+public class CoachSlot : TenantEntity
+{
+    public long EmployeeId { get; set; }
+    public int Weekday { get; set; }
+    public string StartTime { get; set; } = "";
+    public string EndTime { get; set; } = "";
+}
+
+[Table("TrainingRecords")]
+public class TrainingRecord : TenantEntity
+{
+    public long MemberId { get; set; }
+    public long? PtLessonId { get; set; }
+    public long CoachId { get; set; }
+    public string Content { get; set; } = "";
+    public DateTime RecordedAt { get; set; }
+}

@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Payment = { id: string; channel: string; amount: number; paidAt: string | null; status: string };
 type Refund = { id: string; amount: number; reason: string | null; status: string; createdAt: string };
@@ -82,7 +82,7 @@ onMounted(load);
     <el-table :data="detail.payments">
       <el-table-column label="渠道"><template #default="{ row }">{{ channels[row.channel] || row.channel }}</template></el-table-column>
       <el-table-column prop="amount" label="金额" />
-      <el-table-column prop="paidAt" label="时间" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatBeijing(row.paidAt) }}</template></el-table-column>
     </el-table>
 
     <h3>退款</h3>
@@ -100,7 +100,7 @@ onMounted(load);
     <el-table :data="detail.refunds">
       <el-table-column prop="amount" label="金额" />
       <el-table-column prop="reason" label="原因" />
-      <el-table-column prop="createdAt" label="时间" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatBeijing(row.createdAt) }}</template></el-table-column>
     </el-table>
   </el-card>
 

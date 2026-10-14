@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Campaign = {
   id: string; name: string; type: string; startAt: string; endAt: string; status: string;
@@ -21,8 +21,7 @@ const typeText: Record<string, string> = { group: "拼团", flash: "秒杀", ref
 const statusText: Record<string, string> = { draft: "草稿", online: "上线", offline: "下线" };
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+  return formatBeijing(value);
 }
 
 async function load() {
@@ -37,8 +36,8 @@ async function create() {
       body: {
         name: form.name,
         type: form.type,
-        startAt: new Date(form.startAt).toISOString(),
-        endAt: new Date(form.endAt).toISOString(),
+        startAt: beijingToIso(form.startAt),
+        endAt: beijingToIso(form.endAt),
         groupSize: form.type === "group" ? form.groupSize : null,
         price: form.type === "referral" ? null : form.price,
         referrerPoints: form.type === "referral" ? form.referrerPoints : null,

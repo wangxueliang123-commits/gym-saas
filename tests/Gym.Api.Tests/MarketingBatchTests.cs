@@ -207,10 +207,10 @@ public class MarketingBatchTests : IClassFixture<GymApiFactory>
         sendRows.Should().Contain(item => item.GetProperty("channel").GetString() == "sms" && item.GetProperty("status").GetString() == "sent" && item.GetProperty("providerRef").GetString()!.StartsWith("stub-sms-") && item.GetProperty("target").GetString() == "137****8001");
         sendRows.Should().Contain(item => item.GetProperty("channel").GetString() == "wechat" && item.GetProperty("providerRef").GetString()!.StartsWith("stub-wechat-"));
 
-        var employees = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/employees");
+        var employees = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
         employees.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(employees)).Should().Be(50100);
-        var memberCoupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/member/coupons");
+        var memberCoupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/announcements");
         memberCoupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(memberCoupons)).Should().Be(50100);
     }

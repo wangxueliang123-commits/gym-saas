@@ -25,8 +25,8 @@ GymSaaS.sln
 │  ├─ Gym.Desktop           WPF 前台客户端（CommunityToolkit.Mvvm）
 │  └─ Gym.Shared            错误码、统一响应、状态常量
 ├─ web/admin                Vue 3 + Vite + TypeScript + Element Plus
-├─ app/member               uni-app 会员端说明
-├─ app/coach                uni-app 教练端说明
+├─ app/member               uni-app 会员端（H5）
+├─ app/coach                uni-app 教练端（H5）
 ├─ tests/                   xUnit
 ├─ deploy/                  IIS / Windows 服务 / 迁移脚本
 └─ docs/
@@ -58,7 +58,7 @@ GymSaaS.sln
 - SignalR：`/hubs/store`、`/hubs/device`
 - Worker 注册 Hangfire 周期任务 `card-expiry-reminder`（每天 09:00，北京时间），记录 7 天内到期的会员卡
 
-占位（HTTP 501，`code = 50100`，`message = TODO`）：短信登录、小程序登录、会员合并/导入导出/体测/标签、续卡转让请假退卡、储物柜、团课、私教、销售、营销、订单财务、员工提成、商品库存、场地设备合同、报表、系统设置、会员端、教练端、设备上报、支付与电子签回调、平台运营。
+占位（HTTP 501，`code = 50100`）：员工短信登录、发票申请、微信支付和支付宝回调、电子签回调、平台运营（租户、套餐、公告、工单）。会员端和教练端见 `app/member`、`app/coach`，`npm run build:h5` 编译 H5。子路径部署设置 `UNI_H5_BASE`（默认 `/`），例如会员 `/m/`、教练 `/coach/`，不用改 `manifest.json`。
 
 WPF 客户端目前是登录壳，还没有调用 API。管理后台登录页会请求 `/api/v1/auth/login`。
 
@@ -93,6 +93,7 @@ ConnectionStrings__Sqlite="Data Source=gym-dev.db" \
 | 租户编码 | 用户名 | 密码 | 说明 |
 |---|---|---|---|
 | fitpro | frontdesk01 | Passw0rd! | 前台，含会员、卡务、签到权限 |
+| fitpro | coach01 | Passw0rd! | 教练。只能查看学员、团课预约签到、私教预约核销、跟进线索和查看提成 |
 | fitpro | viewer01 | Passw0rd! | 只有 `member:view` |
 
 手机号默认脱敏。授予 `member:view-sensitive` 后返回明文。密钥只放在本机配置或环境变量中，`appsettings.Production.json` 里是空模板。

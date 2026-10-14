@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Package = {
   id: string; memberId: string; memberName: string; coachName: string | null;
@@ -20,8 +20,7 @@ const form = reactive({ ptPackageId: "", coachId: "", startAt: "", note: "" });
 const statusText: Record<string, string> = { booked: "已预约", completed: "已核销", cancelled: "已取消" };
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return formatBeijing(value);
 }
 
 async function load() {
@@ -37,7 +36,7 @@ async function book() {
       body: {
         ptPackageId: form.ptPackageId,
         coachId: form.coachId,
-        startAt: new Date(form.startAt).toISOString(),
+        startAt: beijingToIso(form.startAt),
         note: form.note
       }
     });

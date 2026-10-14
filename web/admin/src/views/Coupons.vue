@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Coupon = {
   id: string; name: string; type: string; value: number; threshold: number;
@@ -32,8 +32,8 @@ async function create() {
         type: form.type,
         value: form.value,
         threshold: form.threshold,
-        validFrom: form.validFrom ? new Date(form.validFrom).toISOString() : null,
-        validTo: form.validTo ? new Date(form.validTo).toISOString() : null
+        validFrom: form.validFrom ? beijingToIso(form.validFrom) : null,
+        validTo: form.validTo ? beijingToIso(form.validTo) : null
       }
     });
     dialog.value = false;
@@ -70,6 +70,8 @@ onMounted(load);
     <el-table :data="rows">
       <el-table-column prop="name" label="名称" />
       <el-table-column label="类型"><template #default="{ row }">{{ typeText[row.type] || row.type }}</template></el-table-column>
+      <el-table-column label="开始"><template #default="{ row }">{{ formatBeijing(row.validFrom) }}</template></el-table-column>
+      <el-table-column label="结束"><template #default="{ row }">{{ formatBeijing(row.validTo) }}</template></el-table-column>
       <el-table-column label="优惠"><template #default="{ row }">{{ benefit(row) }}</template></el-table-column>
       <el-table-column prop="threshold" label="门槛" />
       <el-table-column prop="issued" label="已发" />

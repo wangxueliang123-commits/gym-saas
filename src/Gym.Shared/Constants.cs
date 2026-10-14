@@ -54,6 +54,7 @@ public static class PayChannels
 public static class RoleCodes
 {
     public const string FrontDesk = "frontdesk";
+    public const string Coach = "coach";
     public const string Viewer = "viewer";
     public const string Headquarters = "headquarters";
     public const string Boss = "boss";
@@ -106,6 +107,17 @@ public static class PermissionCodes
     public const string PointAdjust = "point:adjust";
     public const string MessageView = "message:view";
     public const string MessageSend = "message:send";
+    public const string StaffView = "staff:view";
+    public const string StaffEdit = "staff:edit";
+    public const string RoleView = "role:view";
+    public const string RoleEdit = "role:edit";
+    public const string CommissionView = "commission:view";
+    public const string CommissionEdit = "commission:edit";
+    public const string ContractView = "contract:view";
+    public const string ContractEdit = "contract:edit";
+    public const string ReportView = "report:view";
+    public const string SettingsView = "settings:view";
+    public const string SettingsEdit = "settings:edit";
 
     public static readonly IReadOnlyList<(string Code, string Name)> All =
     [
@@ -152,8 +164,26 @@ public static class PermissionCodes
         (PointView, "查看积分"),
         (PointAdjust, "调整积分"),
         (MessageView, "查看消息"),
-        (MessageSend, "发送消息")
+        (MessageSend, "发送消息"),
+        (StaffView, "查看员工"),
+        (StaffEdit, "管理员工"),
+        (RoleView, "查看角色"),
+        (RoleEdit, "管理角色权限"),
+        (CommissionView, "查看提成"),
+        (CommissionEdit, "计算提成和工资"),
+        (ContractView, "查看合同"),
+        (ContractEdit, "发起和签署合同"),
+        (ReportView, "查看报表"),
+        (SettingsView, "查看设置"),
+        (SettingsEdit, "修改设置")
     ];
+}
+
+public static class CommissionTypes
+{
+    public const string CardRate = "card_rate";
+    public const string LessonAmount = "lesson_amount";
+    public static readonly string[] All = [CardRate, LessonAmount];
 }
 
 public static class DeviceTypes

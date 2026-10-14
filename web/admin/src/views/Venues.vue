@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, beijingToIso, can, formatBeijing } from "../api";
 
 type Venue = { id: string; name: string; hourlyPrice: number };
 type Booking = {
@@ -26,8 +26,7 @@ const channels: Record<string, string> = { wechat: "微信", alipay: "支付宝"
 const statusText: Record<string, string> = { booked: "已预订", cancelled: "已取消" };
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+  return formatBeijing(value);
 }
 
 async function load() {
@@ -55,8 +54,8 @@ async function book() {
       body: {
         venueId: bookForm.venueId,
         memberId: bookForm.memberId || null,
-        startAt: new Date(bookForm.startAt).toISOString(),
-        endAt: new Date(bookForm.endAt).toISOString(),
+        startAt: beijingToIso(bookForm.startAt),
+        endAt: beijingToIso(bookForm.endAt),
         payments: bookForm.amount > 0 ? [{ channel: bookForm.channel, amount: bookForm.amount }] : []
       }
     });

@@ -42,6 +42,19 @@ public sealed class StubSmsProvider : ISmsProvider
     }
 }
 
+public sealed class StubContractSigner : IContractSigner
+{
+    private readonly ILogger<StubContractSigner> _logger;
+    public StubContractSigner(ILogger<StubContractSigner> logger) => _logger = logger;
+
+    public Task<string> SignAsync(long contractId, string memberName, string content, CancellationToken cancellationToken = default)
+    {
+        var url = $"stub-esign://{contractId}";
+        _logger.LogInformation("电子签未接入，已记录签署 {Url}，会员 {Member}", url, memberName);
+        return Task.FromResult(url);
+    }
+}
+
 public sealed class StubWeChatMessageProvider : IWeChatMessageProvider
 {
     private readonly ILogger<StubWeChatMessageProvider> _logger;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Ledger = { id: string; memberName: string; change: number; reason: string | null; balance: number; createdAt: string };
 
@@ -11,8 +11,7 @@ const dialog = ref(false);
 const form = reactive({ change: 1, reason: "" });
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" });
+  return formatBeijing(value);
 }
 
 async function load() {

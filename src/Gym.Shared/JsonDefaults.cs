@@ -10,6 +10,8 @@ public static class JsonDefaults
     {
         options.Converters.Add(new LongStringJsonConverter());
         options.Converters.Add(new NullableLongStringJsonConverter());
+        options.Converters.Add(new UtcInstantJsonConverter());
+        options.Converters.Add(new NullableUtcInstantJsonConverter());
     }
 
     private static JsonSerializerOptions Create()

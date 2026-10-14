@@ -6,6 +6,7 @@ using Gym.Domain.Members;
 using Gym.Domain.Operations;
 using Gym.Domain.Organizations;
 using Gym.Domain.Sales;
+using Gym.Domain.Staff;
 using Gym.Domain.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,8 @@ public interface IGymDbContext
     DbSet<ClassBooking> ClassBookings { get; }
     DbSet<PtPackage> PtPackages { get; }
     DbSet<PtLesson> PtLessons { get; }
+    DbSet<CoachSlot> CoachSlots { get; }
+    DbSet<TrainingRecord> TrainingRecords { get; }
     DbSet<Lead> Leads { get; }
     DbSet<LeadFollowUp> LeadFollowUps { get; }
     DbSet<Coupon> Coupons { get; }
@@ -56,6 +59,11 @@ public interface IGymDbContext
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<IdempotencyRecord> IdempotencyRecords { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<CommissionRule> CommissionRules { get; }
+    DbSet<Commission> Commissions { get; }
+    DbSet<Payroll> Payrolls { get; }
+    DbSet<ContractTemplate> ContractTemplates { get; }
+    DbSet<Contract> Contracts { get; }
     DbSet<Product> Products { get; }
     DbSet<StockLedger> StockLedgers { get; }
     DbSet<Venue> Venues { get; }

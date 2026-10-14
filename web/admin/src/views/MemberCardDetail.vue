@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
-import { api, can } from "../api";
+import { api, can, formatBeijing } from "../api";
 
 type Card = { id: string; memberId: string; cardTypeName: string | null; cardNo: string; kind: string | null; status: string; remainTimes: number | null; balance: number; endAt: string | null };
 type Op = { id: string; opType: string; amount: number; createdAt: string };
@@ -52,7 +52,7 @@ onMounted(load);
       <el-descriptions-item label="状态">{{ detail.card.status }}</el-descriptions-item>
       <el-descriptions-item label="剩余次数">{{ detail.card.remainTimes }}</el-descriptions-item>
       <el-descriptions-item label="余额">{{ detail.card.balance }}</el-descriptions-item>
-      <el-descriptions-item label="到期">{{ detail.card.endAt }}</el-descriptions-item>
+      <el-descriptions-item label="到期">{{ formatBeijing(detail.card.endAt) }}</el-descriptions-item>
     </el-descriptions>
 
     <div v-if="can('card:edit')" class="actions">
@@ -82,7 +82,7 @@ onMounted(load);
     <el-table :data="detail.operations">
       <el-table-column label="操作"><template #default="{ row }">{{ opText[row.opType] || row.opType }}</template></el-table-column>
       <el-table-column prop="amount" label="金额" />
-      <el-table-column prop="createdAt" label="时间" />
+      <el-table-column label="时间"><template #default="{ row }">{{ formatBeijing(row.createdAt) }}</template></el-table-column>
     </el-table>
   </el-card>
 </template>

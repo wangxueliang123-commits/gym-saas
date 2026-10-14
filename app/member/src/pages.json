@@ -1,0 +1,21 @@
+{
+  "pages": [
+    { "path": "pages/login/login", "style": { "navigationBarTitleText": "会员登录" } },
+    { "path": "pages/home/home", "style": { "navigationBarTitleText": "首页" } },
+    { "path": "pages/cards/cards", "style": { "navigationBarTitleText": "我的卡包" } },
+    { "path": "pages/entry/entry", "style": { "navigationBarTitleText": "入场码" } },
+    { "path": "pages/classes/classes", "style": { "navigationBarTitleText": "团课" } },
+    { "path": "pages/pt/pt", "style": { "navigationBarTitleText": "私教" } },
+    { "path": "pages/coupons/coupons", "style": { "navigationBarTitleText": "优惠券" } },
+    { "path": "pages/points/points", "style": { "navigationBarTitleText": "积分" } },
+    { "path": "pages/orders/orders", "style": { "navigationBarTitleText": "订单" } },
+    { "path": "pages/contracts/contracts", "style": { "navigationBarTitleText": "合同" } },
+    { "path": "pages/profile/profile", "style": { "navigationBarTitleText": "个人中心" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "FitPro",
+    "navigationBarBackgroundColor": "#1f6f4a",
+    "backgroundColor": "#f4f6f5"
+  }
+}

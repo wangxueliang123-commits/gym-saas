@@ -216,7 +216,7 @@ public class SalesFinanceBatchTests : IClassFixture<GymApiFactory>
         invoiceJson.GetProperty("code").GetInt32().Should().Be(50100);
         invoiceJson.GetProperty("message").GetString().Should().Contain("发票");
 
-        var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/employees");
+        var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
         coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
         (await ReadCode(coupons)).Should().Be(50100);
     }

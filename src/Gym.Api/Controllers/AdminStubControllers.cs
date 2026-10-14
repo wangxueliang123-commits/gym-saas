@@ -1,85 +1,31 @@
+using Gym.Api.Auth;
+using Gym.Application.Clients;
+using Gym.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
 
-[Route("api/v1/admin/employees")]
-public sealed class EmployeesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPut("{id:long}")] public IActionResult Update(long id) => Todo();
-}
-
-[Route("api/v1/admin/roles")]
-public sealed class RolesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpPut("{id:long}/permissions")] public IActionResult Permissions(long id) => Todo();
-}
-
-[Route("api/v1/admin/commission-rules")]
-public sealed class CommissionRulesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/commissions")]
-public sealed class CommissionsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-}
-
-[Route("api/v1/admin/payrolls")]
-public sealed class PayrollsController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost("generate")] public IActionResult Generate() => Todo();
-}
-
-[Route("api/v1/admin/contract-templates")]
-public sealed class ContractTemplatesController : AdminControllerBase
-{
-    [HttpGet] public IActionResult List() => Todo();
-    [HttpPost] public IActionResult Create() => Todo();
-}
-
-[Route("api/v1/admin/contracts")]
-public sealed class ContractsController : AdminControllerBase
-{
-    [HttpPost] public IActionResult Create() => Todo();
-    [HttpGet("{id:long}")] public IActionResult Get(long id) => Todo();
-}
-
-[Route("api/v1/admin/reports")]
-public sealed class ReportsController : AdminControllerBase
-{
-    [HttpGet("dashboard")] public IActionResult Dashboard() => Todo();
-    [HttpGet("members")] public IActionResult Members() => Todo();
-    [HttpGet("checkins")] public IActionResult Checkins() => Todo();
-    [HttpGet("classes")] public IActionResult Classes() => Todo();
-    [HttpGet("sales")] public IActionResult Sales() => Todo();
-    [HttpGet("stores")] public IActionResult Stores() => Todo();
-}
-
-[Route("api/v1/admin/settings")]
-public sealed class SettingsController : AdminControllerBase
-{
-    [HttpGet("store")] public IActionResult GetStore() => Todo();
-    [HttpPut("store")] public IActionResult UpdateStore() => Todo();
-    [HttpGet("rules")] public IActionResult GetRules() => Todo();
-    [HttpPut("rules")] public IActionResult UpdateRules() => Todo();
-}
-
 [Route("api/v1/admin/audit-logs")]
 public sealed class AuditLogsController : AdminControllerBase
 {
-    [HttpGet] public IActionResult List() => Todo();
+    [HasPermission(PermissionCodes.SettingsView)]
+    [HttpGet]
+    public async Task<IActionResult> List(
+        [FromQuery] string? entity,
+        [FromQuery] string? action,
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        OkEnvelope(await Sender.Send(new ListAuditLogsQuery(entity, action, from, to, page, pageSize), cancellationToken));
 }
 
 [Route("api/v1/admin/files")]
 public sealed class FilesController : AdminControllerBase
 {
-    [HttpPost("upload-token")] public IActionResult UploadToken() => Todo();
+    [HasPermission(PermissionCodes.SettingsEdit)]
+    [HttpPost("upload-token")]
+    public async Task<IActionResult> UploadToken([FromBody] CreateUploadTokenCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 }

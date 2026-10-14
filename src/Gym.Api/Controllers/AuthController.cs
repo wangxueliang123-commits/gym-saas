@@ -1,5 +1,6 @@
 using Gym.Api.Auth;
 using Gym.Application.Auth;
+using Gym.Application.Clients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -53,8 +54,16 @@ public sealed class MemberAuthController : ApiControllerBase
 {
     [EnableRateLimiting("auth")]
     [HttpPost("wx-login")]
-    public IActionResult WxLogin() => Todo();
+    public async Task<IActionResult> WxLogin([FromBody] MemberWxLoginCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 
+    [EnableRateLimiting("auth")]
+    [HttpPost("phone-login")]
+    public async Task<IActionResult> PhoneLogin([FromBody] MemberPhoneLoginCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
+
+    [Authorize]
     [HttpPost("bind-phone")]
-    public IActionResult BindPhone() => Todo();
+    public async Task<IActionResult> BindPhone([FromBody] BindMemberPhoneCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 }

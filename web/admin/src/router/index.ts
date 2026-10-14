@@ -34,7 +34,13 @@ export const router = createRouter({
         { path: "coupons", component: () => import("../views/Coupons.vue"), meta: { perm: "coupon:view" } },
         { path: "campaigns", component: () => import("../views/Campaigns.vue"), meta: { perm: "campaign:view" } },
         { path: "points", component: () => import("../views/Points.vue"), meta: { perm: "point:view" } },
-        { path: "messages", component: () => import("../views/Messages.vue"), meta: { perm: "message:view" } }
+        { path: "messages", component: () => import("../views/Messages.vue"), meta: { perm: "message:view" } },
+        { path: "employees", component: () => import("../views/Employees.vue"), meta: { perm: "staff:view" } },
+        { path: "roles", component: () => import("../views/Roles.vue"), meta: { perm: "role:view" } },
+        { path: "commissions", component: () => import("../views/Commissions.vue"), meta: { perm: "commission:view" } },
+        { path: "contracts", component: () => import("../views/Contracts.vue"), meta: { perm: "contract:view" } },
+        { path: "reports", component: () => import("../views/Reports.vue"), meta: { perm: "report:view" } },
+        { path: "settings", component: () => import("../views/Settings.vue"), meta: { perm: "settings:view" } }
       ]
     }
   ]
