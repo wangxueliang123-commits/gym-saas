@@ -31,6 +31,9 @@ public interface IGymDbContext
     DbSet<CardOperation> CardOperations { get; }
     DbSet<CardLeave> CardLeaves { get; }
     DbSet<Checkin> Checkins { get; }
+    DbSet<Device> Devices { get; }
+    DbSet<Locker> Lockers { get; }
+    DbSet<LockerRental> LockerRentals { get; }
     DbSet<CourseTemplate> CourseTemplates { get; }
     DbSet<ClassSchedule> ClassSchedules { get; }
     DbSet<ClassBooking> ClassBookings { get; }
@@ -47,6 +50,10 @@ public interface IGymDbContext
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<IdempotencyRecord> IdempotencyRecords { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<Product> Products { get; }
+    DbSet<StockLedger> StockLedgers { get; }
+    DbSet<Venue> Venues { get; }
+    DbSet<VenueBooking> VenueBookings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

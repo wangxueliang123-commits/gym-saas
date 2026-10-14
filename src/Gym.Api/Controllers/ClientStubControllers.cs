@@ -46,15 +46,6 @@ public sealed class CoachAppController : CoachControllerBase
     [HttpPost("leads/{id:long}/follow-ups")] public IActionResult FollowUp(long id) => Todo();
 }
 
-[Route("api/v1/device")]
-public sealed class DeviceApiController : DeviceControllerBase
-{
-    [HttpPost("heartbeat")] public IActionResult Heartbeat() => Todo();
-    [HttpPost("verify")] public IActionResult Verify() => Todo();
-    [HttpPost("events")] public IActionResult Events() => Todo();
-    [HttpGet("faces/sync")] public IActionResult SyncFaces() => Todo();
-}
-
 [ApiExplorerSettings(GroupName = "platform")]
 [AllowAnonymous]
 [Route("api/v1")]

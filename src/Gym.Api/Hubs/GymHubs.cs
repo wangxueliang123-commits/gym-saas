@@ -36,6 +36,36 @@ public sealed class DeviceHub : Hub
     public Task SubscribeDevice(long deviceId) => Groups.AddToGroupAsync(Context.ConnectionId, $"device:{deviceId}");
 }
 
+public sealed class SignalRDeviceNotifier : IDeviceNotifier
+{
+    private readonly IHubContext<DeviceHub> _hub;
+    private readonly ILogger<SignalRDeviceNotifier> _logger;
+
+    public SignalRDeviceNotifier(IHubContext<DeviceHub> hub, ILogger<SignalRDeviceNotifier> logger)
+    {
+        _hub = hub;
+        _logger = logger;
+    }
+
+    public Task OpenGateAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) =>
+        SendAsync(DeviceHub.OpenGate, deviceId, new OpenGateNotice(deviceId, at), cancellationToken);
+
+    public Task SyncFacesAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) =>
+        SendAsync(DeviceHub.SyncFaces, deviceId, new OpenGateNotice(deviceId, at), cancellationToken);
+
+    private async Task SendAsync(string eventName, long deviceId, object payload, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _hub.Clients.Group($"device:{deviceId}").SendAsync(eventName, payload, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "SignalR push {Event} failed", eventName);
+        }
+    }
+}
+
 public sealed class SignalRCheckinNotifier : ICheckinNotifier
 {
     private readonly IHubContext<StoreHub> _hub;

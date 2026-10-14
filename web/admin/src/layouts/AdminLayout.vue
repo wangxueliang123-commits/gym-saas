@@ -27,7 +27,11 @@ const menus = computed(() =>
     { path: "/leads", title: "线索", show: can("sales:view") },
     { path: "/orders", title: "订单", show: can("order:view") },
     { path: "/pos", title: "收银", show: can("order:pay") },
-    { path: "/finance", title: "财务", show: can("finance:view") }
+    { path: "/finance", title: "财务", show: can("finance:view") },
+    { path: "/lockers", title: "储物柜", show: can("locker:view") },
+    { path: "/venues", title: "场地", show: can("venue:view") },
+    { path: "/devices", title: "设备", show: can("device:view") },
+    { path: "/products", title: "商品", show: can("product:view") }
   ].filter((item) => item.show)
 );
 

@@ -40,6 +40,7 @@ builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<HttpTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<HttpTenantContext>());
 builder.Services.AddScoped<ICheckinNotifier, SignalRCheckinNotifier>();
+builder.Services.AddScoped<IDeviceNotifier, SignalRDeviceNotifier>();
 builder.Services.AddHealthChecks().AddDbContextCheck<GymDbContext>("database");
 builder.Services.AddSignalR();
 
@@ -207,6 +208,7 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<TenantContextMiddleware>();
+app.UseMiddleware<DeviceSignatureMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
 app.MapControllers();

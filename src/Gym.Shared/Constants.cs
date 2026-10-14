@@ -90,6 +90,14 @@ public static class PermissionCodes
     public const string OrderRefund = "order:refund";
     public const string FinanceView = "finance:view";
     public const string FinanceSettle = "finance:settle";
+    public const string LockerView = "locker:view";
+    public const string LockerEdit = "locker:edit";
+    public const string VenueView = "venue:view";
+    public const string VenueBook = "venue:book";
+    public const string DeviceView = "device:view";
+    public const string DeviceEdit = "device:edit";
+    public const string ProductView = "product:view";
+    public const string ProductEdit = "product:edit";
 
     public static readonly IReadOnlyList<(string Code, string Name)> All =
     [
@@ -120,8 +128,41 @@ public static class PermissionCodes
         (OrderPay, "收款"),
         (OrderRefund, "退款"),
         (FinanceView, "查看营收和日结"),
-        (FinanceSettle, "提交日结")
+        (FinanceSettle, "提交日结"),
+        (LockerView, "查看储物柜"),
+        (LockerEdit, "分配和归还储物柜"),
+        (VenueView, "查看场地"),
+        (VenueBook, "预订场地"),
+        (DeviceView, "查看设备"),
+        (DeviceEdit, "管理设备和远程开门"),
+        (ProductView, "查看商品"),
+        (ProductEdit, "商品和库存")
     ];
+}
+
+public static class DeviceTypes
+{
+    public const string Gate = "gate";
+    public const string Face = "face";
+    public const string Access = "access";
+    public const string Locker = "locker";
+    public static readonly string[] All = [Gate, Face, Access, Locker];
+}
+
+public static class LockerStatuses
+{
+    public const string Idle = "idle";
+    public const string Occupied = "occupied";
+    public const string Disabled = "disabled";
+    public static readonly string[] All = [Idle, Occupied, Disabled];
+}
+
+public static class StockChangeTypes
+{
+    public const string In = "in";
+    public const string Out = "out";
+    public const string Check = "check";
+    public const string Sale = "sale";
 }
 
 public static class LeadStages

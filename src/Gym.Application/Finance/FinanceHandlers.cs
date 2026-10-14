@@ -3,6 +3,7 @@ using FluentValidation;
 using Gym.Application.Abstractions;
 using Gym.Domain.Cards;
 using Gym.Domain.Finance;
+using Gym.Domain.Operations;
 using Gym.Domain.Rules;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -308,10 +309,33 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
         if (request.MemberId is long memberId && !await _db.Members.AnyAsync(item => item.Id == memberId, cancellationToken))
             throw new BusinessException(ErrorCodes.MemberNotFound, "会员不存在");
 
-        var due = FinanceRules.Round(request.Items.Sum(item => item.Price * item.Qty));
+        var lines = new List<(string ItemType, long? ItemId, int Qty, decimal Price)>();
+        var sold = new Dictionary<long, int>();
+        foreach (var line in request.Items)
+        {
+            var itemType = string.IsNullOrWhiteSpace(line.ItemType) ? "retail" : line.ItemType.Trim();
+            if (!string.Equals(itemType, "product", StringComparison.OrdinalIgnoreCase))
+            {
+                lines.Add((itemType, line.ItemId, line.Qty, FinanceRules.Round(line.Price)));
+                continue;
+            }
+
+            if (line.ItemId is not long productId)
+                throw new BusinessException(ErrorCodes.ValidationFailed, "请选择商品");
+            var product = await _db.Products.FirstOrDefaultAsync(item => item.Id == productId, cancellationToken)
+                ?? throw new BusinessException(ErrorCodes.NotFound, "商品不存在");
+            sold[product.Id] = sold.GetValueOrDefault(product.Id) + line.Qty;
+            if (product.Stock < sold[product.Id])
+                throw new BusinessException(ErrorCodes.Conflict, "库存不足");
+            lines.Add(("product", product.Id, line.Qty, product.Price));
+        }
+
+        var due = FinanceRules.Round(lines.Sum(item => item.Price * item.Qty));
         var incoming = FinanceRules.Round(request.Payments.Sum(item => item.Amount));
         if (incoming > due)
             throw new BusinessException(ErrorCodes.ValidationFailed, "支付金额超出应收金额");
+        if (sold.Count > 0 && incoming != due)
+            throw new BusinessException(ErrorCodes.ValidationFailed, "商品收银需要付清");
 
         var now = _time.GetUtcNow().UtcDateTime;
         await OrderMoney.EnsureMember(_db, request.MemberId, request.Payments, cancellationToken);
@@ -329,20 +353,26 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
             Status = incoming == due ? Statuses.Paid : Statuses.Pending,
             CreatedBy = _tenant.UserId
         };
-        foreach (var line in request.Items)
+        foreach (var line in lines)
         {
             var amount = FinanceRules.Round(line.Price * line.Qty);
             order.Items.Add(new OrderItem
             {
                 TenantId = _tenant.TenantId,
                 StoreId = _tenant.StoreId,
-                ItemType = string.IsNullOrWhiteSpace(line.ItemType) ? "retail" : line.ItemType.Trim(),
+                ItemType = line.ItemType,
                 ItemId = line.ItemId,
                 Qty = line.Qty,
-                Price = FinanceRules.Round(line.Price),
+                Price = line.Price,
                 Amount = amount,
                 CreatedBy = _tenant.UserId
             });
+        }
+
+        if (order.Status == Statuses.Paid)
+        {
+            foreach (var (productId, qty) in sold)
+                await OrderMoney.SellStock(_db, _tenant, productId, qty, cancellationToken);
         }
 
         order.Payments = payments;
@@ -558,6 +588,24 @@ internal static class OrderMoney
         }
 
         return target.Id;
+    }
+
+    public static async Task SellStock(IGymDbContext db, ITenantContext tenant, long productId, int qty, CancellationToken cancellationToken)
+    {
+        var product = await db.Products.FirstOrDefaultAsync(item => item.Id == productId, cancellationToken)
+            ?? throw new BusinessException(ErrorCodes.NotFound, "商品不存在");
+        if (product.Stock < qty)
+            throw new BusinessException(ErrorCodes.Conflict, "库存不足");
+        product.Stock -= qty;
+        db.StockLedgers.Add(new StockLedger
+        {
+            TenantId = tenant.TenantId,
+            StoreId = tenant.StoreId,
+            ProductId = product.Id,
+            Change = -qty,
+            Type = StockChangeTypes.Sale,
+            CreatedBy = tenant.UserId
+        });
     }
 }
 

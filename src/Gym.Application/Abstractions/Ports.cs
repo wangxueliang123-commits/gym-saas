@@ -62,6 +62,20 @@ public interface IDeviceAdapter
     Task OpenGateAsync(long deviceId, CancellationToken cancellationToken = default);
 }
 
+public sealed record OpenGateNotice(long DeviceId, DateTime At);
+
+public interface IDeviceNotifier
+{
+    Task OpenGateAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default);
+    Task SyncFacesAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default);
+}
+
+public sealed class NullDeviceNotifier : IDeviceNotifier
+{
+    public Task OpenGateAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task SyncFacesAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) => Task.CompletedTask;
+}
+
 public interface IPaymentGateway
 {
     string Channel { get; }
