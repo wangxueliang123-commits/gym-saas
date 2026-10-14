@@ -209,6 +209,7 @@ public static class StockChangeTypes
     public const string Out = "out";
     public const string Check = "check";
     public const string Sale = "sale";
+    public const string Void = "void";
 }
 
 public static class CouponTypes

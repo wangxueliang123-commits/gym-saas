@@ -79,7 +79,7 @@ public record PayOrderCommand(long Id, List<PaymentLine> Payments) : IRequest<Or
 
 public record RefundOrderCommand(long Id, decimal Amount, string? Reason, long? PaymentId) : IRequest<RefundOrderResult>;
 
-public record PosCheckoutCommand(long? MemberId, List<PosLine> Items, List<PaymentLine> Payments, long? MemberCouponId = null) : IRequest<PosCheckoutResult>;
+public record PosCheckoutCommand(long? MemberId, List<PosLine> Items, List<PaymentLine> Payments, long? MemberCouponId = null, string? Remark = null) : IRequest<PosCheckoutResult>;
 
 public record RevenueReportQuery(DateTime? From, DateTime? To) : IRequest<RevenueReportDto>;
 
@@ -124,6 +124,7 @@ public sealed class PosCheckoutCommandValidator : AbstractValidator<PosCheckoutC
             line.RuleFor(item => item.Price).GreaterThanOrEqualTo(0).WithMessage("单价不能为负");
         });
         RuleFor(x => x.MemberCouponId).GreaterThan(0).When(x => x.MemberCouponId is not null);
+        RuleFor(x => x.Remark).MaximumLength(200);
         RuleFor(x => x.Payments).NotEmpty().When(x => x.MemberCouponId is null).WithMessage("请填写支付明细");
         RuleForEach(x => x.Payments).ChildRules(line =>
         {
@@ -367,6 +368,8 @@ public sealed class PosCheckoutHandler : IRequestHandler<PosCheckoutCommand, Pos
             DiscountAmount = discount,
             PaidAmount = incoming,
             Status = incoming == payable ? Statuses.Paid : Statuses.Pending,
+            Remark = string.IsNullOrWhiteSpace(request.Remark) ? null : request.Remark.Trim(),
+            MemberCouponId = request.MemberCouponId,
             CreatedBy = _tenant.UserId
         };
         foreach (var line in lines)
