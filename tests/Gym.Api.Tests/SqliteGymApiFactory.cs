@@ -1,7 +1,12 @@
+using Gym.Application.Abstractions;
+using Gym.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Gym.Api.Tests;
 
@@ -28,6 +33,15 @@ public sealed class SqliteGymApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:Redis"] = "",
                 ["ConnectionStrings:SqlServer"] = ""
             });
+        });
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll(typeof(DbContextOptions<GymDbContext>));
+            services.RemoveAll(typeof(DbContextOptions));
+            services.RemoveAll(typeof(GymDbContext));
+            services.RemoveAll(typeof(IGymDbContext));
+            services.AddDbContext<GymDbContext>(options => options.UseSqlite($"Data Source={_databasePath}"));
+            services.AddScoped<IGymDbContext>(sp => sp.GetRequiredService<GymDbContext>());
         });
     }
 
