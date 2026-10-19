@@ -258,7 +258,7 @@ public sealed class RefundOrderHandler : IRequestHandler<RefundOrderCommand, Ref
         var order = await _db.Orders.FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken)
             ?? throw new BusinessException(ErrorCodes.NotFound, "订单不存在");
         var amount = FinanceRules.Round(request.Amount);
-        var refunded = await _db.Refunds.Where(item => item.OrderId == order.Id).SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+        var refunded = (await _db.Refunds.Where(item => item.OrderId == order.Id).Select(item => item.Amount).ToListAsync(cancellationToken)).Sum();
         var refundable = FinanceRules.Refundable(order.PaidAmount, refunded);
         if (amount > refundable)
             throw new BusinessException(ErrorCodes.Conflict, "退款金额超出可退余额");
@@ -268,7 +268,7 @@ public sealed class RefundOrderHandler : IRequestHandler<RefundOrderCommand, Ref
         {
             payment = await _db.Payments.FirstOrDefaultAsync(item => item.Id == paymentId && item.OrderId == order.Id, cancellationToken)
                 ?? throw new BusinessException(ErrorCodes.NotFound, "支付记录不存在");
-            var used = await _db.Refunds.Where(item => item.PaymentId == payment.Id).SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+            var used = (await _db.Refunds.Where(item => item.PaymentId == payment.Id).Select(item => item.Amount).ToListAsync(cancellationToken)).Sum();
             if (amount > FinanceRules.Refundable(payment.Amount, used))
                 throw new BusinessException(ErrorCodes.Conflict, "退款金额超出该笔支付");
             if (payment.Channel == PayChannels.Balance)
@@ -666,12 +666,16 @@ internal static class FinanceClock
             .Where(item => item.Status == Statuses.Paid && item.PaidAt != null && item.PaidAt >= start && item.PaidAt < end)
             .Select(item => new { item.Channel, item.Amount })
             .ToListAsync(cancellationToken);
-        var refunded = await db.Refunds.AsNoTracking()
+        var refundAmounts = await db.Refunds.AsNoTracking()
             .Where(item => item.CreatedAt >= start && item.CreatedAt < end)
-            .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
-        var recognized = await db.RevenueRecognitions.AsNoTracking()
+            .Select(item => item.Amount)
+            .ToListAsync(cancellationToken);
+        var recognizedAmounts = await db.RevenueRecognitions.AsNoTracking()
             .Where(item => item.RecognizedAt >= start && item.RecognizedAt < end)
-            .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+            .Select(item => item.Amount)
+            .ToListAsync(cancellationToken);
+        var refunded = refundAmounts.Sum();
+        var recognized = recognizedAmounts.Sum();
         var saved = await db.DailySettlements.AsNoTracking()
             .Where(item => item.BizDate >= start && item.BizDate < end)
             .OrderByDescending(item => item.CreatedAt)

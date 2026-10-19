@@ -358,9 +358,8 @@ public sealed class ListMemberCardTypesHandler : IRequestHandler<ListMemberCardT
         ClientActors.RequireMember(_tenant);
         var items = await _db.CardTypes.AsNoTracking()
             .Where(item => item.Status == Statuses.Active)
-            .OrderBy(item => item.Price)
             .ToListAsync(cancellationToken);
-        return items.Select(CardTypeMapper.ToDto).ToList();
+        return items.OrderBy(item => item.Price).Select(CardTypeMapper.ToDto).ToList();
     }
 }
 
