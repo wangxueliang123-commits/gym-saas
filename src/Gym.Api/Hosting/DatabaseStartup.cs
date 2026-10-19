@@ -14,7 +14,12 @@ public static class DatabaseStartup
 
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<GymDbContext>();
-        if (db.Database.IsRelational())
+        if (db.Database.IsSqlite())
+        {
+            // SQL Server 迁移不能套到 SQLite。开发预览用模型建库。
+            await db.Database.EnsureCreatedAsync();
+        }
+        else if (db.Database.IsRelational())
         {
             if (app.Configuration.GetValue<bool>("Seed:Migrate"))
                 await db.Database.MigrateAsync();

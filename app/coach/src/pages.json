@@ -1,0 +1,16 @@
+{
+  "pages": [
+    { "path": "pages/login/login", "style": { "navigationBarTitleText": "教练登录" } },
+    { "path": "pages/today/today", "style": { "navigationBarTitleText": "今日课程" } },
+    { "path": "pages/schedule/schedule", "style": { "navigationBarTitleText": "可约时段" } },
+    { "path": "pages/students/students", "style": { "navigationBarTitleText": "学员" } },
+    { "path": "pages/performance/performance", "style": { "navigationBarTitleText": "业绩" } },
+    { "path": "pages/leads/leads", "style": { "navigationBarTitleText": "线索" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "FitPro 教练",
+    "navigationBarBackgroundColor": "#1f4f8a",
+    "backgroundColor": "#f4f6f8"
+  }
+}

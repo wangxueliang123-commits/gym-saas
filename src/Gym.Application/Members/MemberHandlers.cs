@@ -16,6 +16,7 @@ public class MemberListRequest
     public long? OwnerSalesId { get; set; }
     public long? TagId { get; set; }
     public DateTime? ExpireBefore { get; set; }
+    public int? BirthdayMonth { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 20;
     public string? Sort { get; set; }
@@ -46,6 +47,10 @@ public record MemberCardBriefDto(
 
 public record CheckinBriefDto(long Id, string Method, DateTime CheckinAt, DateTime? CheckoutAt);
 
+public record TagDto(long Id, string Name);
+
+public record MemberBookingDto(string Kind, long Id, string Title, DateTime StartAt, string Status);
+
 public record MemberDetailDto(
     long Id,
     string Name,
@@ -62,7 +67,10 @@ public record MemberDetailDto(
     DateTime CreatedAt,
     IReadOnlyList<MemberCardBriefDto> Cards,
     IReadOnlyList<CheckinBriefDto> RecentCheckins,
-    IReadOnlyList<object> Bookings);
+    IReadOnlyList<MemberBookingDto> Bookings,
+    IReadOnlyList<TagDto> Tags,
+    string? Remark,
+    string? HealthContent);
 
 public record CreateMemberCommand(
     string Name,
@@ -75,12 +83,13 @@ public record CreateMemberCommand(
     long? OwnerCoachId,
     string? EmergencyContact,
     string? Remark,
-    List<long>? TagIds) : IRequest<MemberDto>;
+    List<long>? TagIds,
+    string? HealthContent = null) : IRequest<MemberDto>;
 
 public record UpdateMemberCommand(
     long Id,
     string Name,
-    string Phone,
+    string? Phone,
     int Gender,
     DateTime? Birthday,
     string? AvatarUrl,
@@ -89,7 +98,8 @@ public record UpdateMemberCommand(
     long? OwnerCoachId,
     string? EmergencyContact,
     string? Remark,
-    string? Status) : IRequest<MemberDto>;
+    string? Status,
+    string? HealthContent = null) : IRequest<MemberDto>;
 
 public record DeleteMemberCommand(long Id) : IRequest<long>;
 
@@ -113,8 +123,11 @@ public sealed class UpdateMemberCommandValidator : AbstractValidator<UpdateMembe
     {
         RuleFor(x => x.Id).GreaterThan(0);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(50).WithMessage("姓名不能为空");
-        RuleFor(x => x.Phone).Matches(@"^1\d{10}$").WithMessage("手机号格式不正确");
+        RuleFor(x => x.Phone).Must(phone => string.IsNullOrWhiteSpace(phone) || System.Text.RegularExpressions.Regex.IsMatch(phone, @"^1\d{10}$")).WithMessage("手机号格式不正确");
         RuleFor(x => x.Gender).InclusiveBetween(0, 2).WithMessage("性别取值无效");
+        RuleFor(x => x.Status)
+            .Must(status => string.IsNullOrWhiteSpace(status) || status is Statuses.Active or Statuses.Blacklist or Statuses.Disabled)
+            .WithMessage("状态只能是 active、blacklist 或 disabled");
     }
 }
 
@@ -153,6 +166,12 @@ public sealed class ListMembersHandler : IRequestHandler<ListMembersQuery, Paged
         {
             var deadline = request.ExpireBefore.Value;
             members = members.Where(m => _db.MemberCards.Any(c => c.MemberId == m.Id && c.EndAt != null && c.EndAt <= deadline));
+        }
+
+        if (request.BirthdayMonth is >= 1 and <= 12)
+        {
+            var month = request.BirthdayMonth.Value;
+            members = members.Where(m => m.Birthday != null && m.Birthday.Value.Month == month);
         }
 
         members = ApplySort(members, request.Sort);
@@ -238,6 +257,38 @@ public sealed class GetMemberHandler : IRequestHandler<GetMemberQuery, MemberDet
             .Select(c => new CheckinBriefDto(c.Id, c.Method, c.CheckinAt, c.CheckoutAt))
             .ToListAsync(cancellationToken);
 
+        var tags = await (
+            from link in _db.MemberTagLinks.AsNoTracking()
+            join tag in _db.MemberTags.AsNoTracking() on link.TagId equals tag.Id
+            where link.MemberId == member.Id
+            orderby tag.Name
+            select new TagDto(tag.Id, tag.Name)).ToListAsync(cancellationToken);
+
+        var health = await _db.HealthDeclarations.AsNoTracking()
+            .Where(item => item.MemberId == member.Id)
+            .OrderByDescending(item => item.SignedAt)
+            .Select(item => item.Content)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var classBookings = await (
+            from booking in _db.ClassBookings.AsNoTracking()
+            join schedule in _db.ClassSchedules.AsNoTracking() on booking.ScheduleId equals schedule.Id
+            join template in _db.CourseTemplates.AsNoTracking() on schedule.CourseTemplateId equals template.Id into templates
+            from template in templates.DefaultIfEmpty()
+            where booking.MemberId == member.Id
+            orderby schedule.StartAt descending
+            select new MemberBookingDto("class", booking.Id, template != null ? template.Name : "团课", schedule.StartAt, booking.Status)
+        ).Take(20).ToListAsync(cancellationToken);
+
+        var ptBookings = await _db.PtLessons.AsNoTracking()
+            .Where(item => item.MemberId == member.Id)
+            .OrderByDescending(item => item.StartAt)
+            .Take(20)
+            .Select(item => new MemberBookingDto("pt", item.Id, "私教课", item.StartAt, item.Status))
+            .ToListAsync(cancellationToken);
+
+        var bookings = classBookings.Concat(ptBookings).OrderByDescending(item => item.StartAt).Take(20).ToList();
+
         return new MemberDetailDto(
             member.Id,
             member.Name,
@@ -254,7 +305,10 @@ public sealed class GetMemberHandler : IRequestHandler<GetMemberQuery, MemberDet
             member.CreatedAt,
             cards,
             checkins,
-            Array.Empty<object>());
+            bookings,
+            tags,
+            member.Remark,
+            health);
     }
 }
 
@@ -309,6 +363,18 @@ public sealed class CreateMemberHandler : IRequestHandler<CreateMemberCommand, M
         };
         member.QrCode = $"MQR-{member.Id}";
         _db.Members.Add(member);
+        if (!string.IsNullOrWhiteSpace(request.HealthContent))
+        {
+            _db.HealthDeclarations.Add(new HealthDeclaration
+            {
+                TenantId = _tenant.TenantId,
+                StoreId = _tenant.StoreId,
+                MemberId = member.Id,
+                Content = request.HealthContent.Trim(),
+                SignedAt = DateTime.UtcNow,
+                CreatedBy = _tenant.UserId
+            });
+        }
         if (request.TagIds is { Count: > 0 })
         {
             foreach (var tagId in request.TagIds.Distinct())
@@ -346,14 +412,17 @@ public sealed class UpdateMemberHandler : IRequestHandler<UpdateMemberCommand, M
     {
         var member = await _db.Members.FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken)
             ?? throw new BusinessException(ErrorCodes.MemberNotFound, "会员不存在");
-        var phone = request.Phone.Trim();
-        var hash = _phones.Hash(phone);
-        if (await _db.Members.AnyAsync(m => m.Id != member.Id && m.PhoneHash == hash, cancellationToken))
-            throw new BusinessException(ErrorCodes.DuplicatePhone, "手机号已存在");
+        var phone = request.Phone?.Trim();
+        if (!string.IsNullOrWhiteSpace(phone) && !phone.Contains('*'))
+        {
+            var hash = _phones.Hash(phone);
+            if (await _db.Members.AnyAsync(m => m.Id != member.Id && m.PhoneHash == hash, cancellationToken))
+                throw new BusinessException(ErrorCodes.DuplicatePhone, "手机号已存在");
+            member.PhoneEnc = _phones.Encrypt(phone);
+            member.PhoneHash = hash;
+        }
 
         member.Name = request.Name.Trim();
-        member.PhoneEnc = _phones.Encrypt(phone);
-        member.PhoneHash = hash;
         member.Gender = request.Gender;
         member.Birthday = request.Birthday;
         member.AvatarUrl = request.AvatarUrl;
@@ -364,6 +433,28 @@ public sealed class UpdateMemberHandler : IRequestHandler<UpdateMemberCommand, M
         member.Remark = request.Remark;
         if (!string.IsNullOrWhiteSpace(request.Status))
             member.Status = request.Status;
+        if (request.HealthContent is not null)
+        {
+            var health = await _db.HealthDeclarations.FirstOrDefaultAsync(item => item.MemberId == member.Id, cancellationToken);
+            if (health is null)
+            {
+                _db.HealthDeclarations.Add(new HealthDeclaration
+                {
+                    TenantId = member.TenantId,
+                    StoreId = member.StoreId,
+                    MemberId = member.Id,
+                    Content = request.HealthContent.Trim(),
+                    SignedAt = DateTime.UtcNow,
+                    CreatedBy = _tenant.UserId
+                });
+            }
+            else
+            {
+                health.Content = request.HealthContent.Trim();
+                health.SignedAt = DateTime.UtcNow;
+            }
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
         return ListMembersHandler.ToDto(member, _tenant, _phones);
     }

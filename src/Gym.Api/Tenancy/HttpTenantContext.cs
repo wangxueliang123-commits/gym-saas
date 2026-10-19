@@ -10,6 +10,7 @@ public sealed class HttpTenantContext : ITenantContext
     public long TenantId { get; private set; }
     public long StoreId { get; private set; }
     public long UserId { get; private set; }
+    public string Actor { get; private set; } = "staff";
     public bool BypassStoreFilter { get; private set; }
     public bool IsAuthenticated { get; private set; }
     public string? IpAddress { get; private set; }
@@ -27,6 +28,7 @@ public sealed class HttpTenantContext : ITenantContext
 
         UserId = ClaimsReader.LongClaim(user, ClaimTypes.NameIdentifier);
         TenantId = ClaimsReader.LongClaim(user, "tenant_id");
+        Actor = user.FindFirst("actor")?.Value is { Length: > 0 } actor ? actor : "staff";
         Permissions = user.FindAll("permission").Select(claim => claim.Value).Distinct().ToArray();
         StoreIds = user.FindAll("store_id").Select(claim => long.TryParse(claim.Value, out var id) ? id : 0).Where(id => id > 0).Distinct().ToArray();
         BypassStoreFilter = user.FindAll(ClaimTypes.Role).Any(claim =>
@@ -42,5 +44,17 @@ public sealed class HttpTenantContext : ITenantContext
             throw new BusinessException(ErrorCodes.StoreForbidden, "无该门店权限");
 
         StoreId = requested;
+    }
+
+    public void ApplyDevice(long tenantId, long storeId)
+    {
+        IsAuthenticated = true;
+        TenantId = tenantId;
+        StoreId = storeId;
+        UserId = 0;
+        Actor = "device";
+        BypassStoreFilter = false;
+        Permissions = Array.Empty<string>();
+        StoreIds = [storeId];
     }
 }

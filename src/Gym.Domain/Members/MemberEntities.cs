@@ -20,6 +20,7 @@ public class Member : TenantEntity
     public string? EmergencyContact { get; set; }
     public string? Remark { get; set; }
     public string? QrCode { get; set; }
+    public string? WechatOpenId { get; set; }
     public List<MemberCard> Cards { get; set; } = new();
 }
 

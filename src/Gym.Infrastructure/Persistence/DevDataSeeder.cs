@@ -1,4 +1,5 @@
 using Gym.Application.Abstractions;
+using Gym.Domain.Members;
 using Gym.Domain.Organizations;
 using Gym.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -59,8 +60,9 @@ public static class DevDataSeeder
         await db.SaveChangesAsync(cancellationToken);
 
         var frontRole = new Role { TenantId = tenant.Id, Code = RoleCodes.FrontDesk, Name = "前台", CreatedAt = now };
+        var coachRole = new Role { TenantId = tenant.Id, Code = RoleCodes.Coach, Name = "教练", CreatedAt = now };
         var viewRole = new Role { TenantId = tenant.Id, Code = RoleCodes.Viewer, Name = "只读", CreatedAt = now };
-        db.Roles.AddRange(frontRole, viewRole);
+        db.Roles.AddRange(frontRole, coachRole, viewRole);
         await db.SaveChangesAsync(cancellationToken);
 
         foreach (var permission in permissions.Where(item => item.Code != PermissionCodes.MemberViewSensitive))
@@ -70,6 +72,17 @@ public static class DevDataSeeder
                 TenantId = tenant.Id,
                 RoleId = frontRole.Id,
                 PermissionId = permission.Id,
+                CreatedAt = now
+            });
+        }
+
+        foreach (var code in CoachPermissionCodes)
+        {
+            db.RolePermissions.Add(new RolePermission
+            {
+                TenantId = tenant.Id,
+                RoleId = coachRole.Id,
+                PermissionId = permissions.Single(item => item.Code == code).Id,
                 CreatedAt = now
             });
         }
@@ -85,11 +98,13 @@ public static class DevDataSeeder
 
         var frontUser = CreateUser(tenant.Id, store.Id, "frontdesk01", "前台小王", passwords.Hash(password), now);
         var viewUser = CreateUser(tenant.Id, store.Id, "viewer01", "只读账号", passwords.Hash(password), now);
-        db.Users.AddRange(frontUser, viewUser);
+        var coachUser = CreateUser(tenant.Id, store.Id, "coach01", "教练李明", passwords.Hash(password), now);
+        db.Users.AddRange(frontUser, viewUser, coachUser);
         await db.SaveChangesAsync(cancellationToken);
 
         db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = frontUser.Id, RoleId = frontRole.Id, CreatedAt = now });
         db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = viewUser.Id, RoleId = viewRole.Id, CreatedAt = now });
+        db.UserRoles.Add(new UserRole { TenantId = tenant.Id, UserId = coachUser.Id, RoleId = coachRole.Id, CreatedAt = now });
         db.Employees.Add(new Employee
         {
             TenantId = tenant.Id,
@@ -110,8 +125,33 @@ public static class DevDataSeeder
             BaseSalary = 4000m,
             CreatedAt = now
         });
+        db.Employees.Add(new Employee
+        {
+            TenantId = tenant.Id,
+            StoreId = store.Id,
+            UserId = coachUser.Id,
+            Position = "教练",
+            HireDate = now.Date,
+            BaseSalary = 8000m,
+            CreatedAt = now
+        });
+        db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "高意向", CreatedAt = now });
+        db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "体验客户", CreatedAt = now });
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    private static readonly string[] CoachPermissionCodes =
+    [
+        PermissionCodes.MemberView,
+        PermissionCodes.ClassView,
+        PermissionCodes.ClassBook,
+        PermissionCodes.PtView,
+        PermissionCodes.PtBook,
+        PermissionCodes.PtComplete,
+        PermissionCodes.SalesView,
+        PermissionCodes.SalesEdit,
+        PermissionCodes.CommissionView
+    ];
 
     private static User CreateUser(long tenantId, long storeId, string userName, string displayName, string passwordHash, DateTime now) => new()
     {

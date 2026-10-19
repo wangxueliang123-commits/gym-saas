@@ -13,9 +13,19 @@ web/admin/node_modules/
 web/admin/dist/
 web/admin/.vite/
 
+app/member/node_modules/
+app/member/dist/
+app/member/unpackage/
+app/coach/node_modules/
+app/coach/dist/
+app/coach/unpackage/
+
 deploy/*.exe
 efbundle
 efbundle.exe
 
 .DS_Store
 *.log
+*.db
+*.db-shm
+*.db-wal

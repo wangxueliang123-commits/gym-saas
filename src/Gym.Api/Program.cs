@@ -40,6 +40,7 @@ builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<HttpTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<HttpTenantContext>());
 builder.Services.AddScoped<ICheckinNotifier, SignalRCheckinNotifier>();
+builder.Services.AddScoped<IDeviceNotifier, SignalRDeviceNotifier>();
 builder.Services.AddHealthChecks().AddDbContextCheck<GymDbContext>("database");
 builder.Services.AddSignalR();
 
@@ -125,6 +126,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+        JsonDefaults.Apply(options.JsonSerializerOptions);
     });
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -155,6 +157,8 @@ builder.Services.AddSwaggerGen(options =>
     }
 
     options.DocInclusionPredicate((doc, api) => string.Equals(api.GroupName, doc, StringComparison.OrdinalIgnoreCase));
+    options.MapType<long>(() => new OpenApiSchema { Type = "string", Format = "int64" });
+    options.MapType<long?>(() => new OpenApiSchema { Type = "string", Format = "int64", Nullable = true });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -204,6 +208,7 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<TenantContextMiddleware>();
+app.UseMiddleware<DeviceSignatureMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
 app.MapControllers();

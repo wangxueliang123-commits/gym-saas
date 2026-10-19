@@ -1,5 +1,6 @@
 using FluentValidation;
 using Gym.Application.Abstractions;
+using Gym.Application.Clients;
 using Gym.Domain.Cards;
 using Gym.Domain.Checkins;
 using Gym.Domain.Finance;
@@ -39,6 +40,7 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
     private readonly IPhoneProtector _phones;
     private readonly ICheckinNotifier _notifier;
     private readonly IDeviceAdapter _devices;
+    private readonly ICacheService _cache;
     private readonly TimeProvider _time;
 
     public CheckinHandler(
@@ -47,6 +49,7 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
         IPhoneProtector phones,
         ICheckinNotifier notifier,
         IDeviceAdapter devices,
+        ICacheService cache,
         TimeProvider time)
     {
         _db = db;
@@ -54,6 +57,7 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
         _phones = phones;
         _notifier = notifier;
         _devices = devices;
+        _cache = cache;
         _time = time;
     }
 
@@ -61,6 +65,10 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
     {
         var now = _time.GetUtcNow().UtcDateTime;
         var (member, preferredCard) = await FindMemberAsync(request, cancellationToken);
+        if (member.Status == Statuses.Blacklist)
+            throw new BusinessException(ErrorCodes.Conflict, "会员在黑名单中");
+        if (member.Status == Statuses.Disabled)
+            throw new BusinessException(ErrorCodes.Conflict, "会员已停用");
         var cards = preferredCard is null
             ? await _db.MemberCards.Include(c => c.CardType).Where(c => c.MemberId == member.Id).ToListAsync(cancellationToken)
             : new List<MemberCard> { preferredCard };
@@ -143,13 +151,27 @@ public sealed class CheckinHandler : IRequestHandler<CheckinCommand, CheckinResu
 
         Domain.Members.Member? member = request.Method switch
         {
-            CheckinMethods.Qrcode => await _db.Members.FirstOrDefaultAsync(m => m.QrCode == request.Credential, cancellationToken),
+            CheckinMethods.Qrcode => await FindByEntryCode(request.Credential, cancellationToken),
             CheckinMethods.Manual => await _db.Members.FirstOrDefaultAsync(m => m.PhoneHash == _phones.Hash(request.Credential.Trim()), cancellationToken),
             CheckinMethods.Face when long.TryParse(request.Credential, out var id) => await _db.Members.FirstOrDefaultAsync(m => m.Id == id, cancellationToken),
             CheckinMethods.Face => await _db.Members.FirstOrDefaultAsync(m => m.QrCode == request.Credential, cancellationToken),
             _ => null
         };
         return (member ?? throw new BusinessException(ErrorCodes.MemberNotFound, "会员不存在"), null);
+    }
+
+    private async Task<Domain.Members.Member?> FindByEntryCode(string credential, CancellationToken cancellationToken)
+    {
+        var memberId = await _cache.GetAsync<long>(EntryCodes.CacheKey(_tenant.TenantId, credential), cancellationToken);
+        if (memberId > 0)
+        {
+            await _cache.RemoveAsync(EntryCodes.CacheKey(_tenant.TenantId, credential), cancellationToken);
+            var matched = await _db.Members.FirstOrDefaultAsync(m => m.Id == memberId, cancellationToken);
+            if (matched is not null)
+                return matched;
+        }
+
+        return await _db.Members.FirstOrDefaultAsync(m => m.QrCode == credential, cancellationToken);
     }
 
     private static MemberCard? SelectCard(IEnumerable<MemberCard> cards, DateTime now)

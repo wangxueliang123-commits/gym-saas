@@ -7,6 +7,7 @@ public interface ITenantContext
     long TenantId { get; }
     long StoreId { get; }
     long UserId { get; }
+    string Actor { get; }
     bool BypassStoreFilter { get; }
     bool IsAuthenticated { get; }
     string? IpAddress { get; }
@@ -39,7 +40,8 @@ public sealed record TokenDescriptor(
     long TenantId,
     IReadOnlyCollection<string> Roles,
     IReadOnlyCollection<string> Permissions,
-    IReadOnlyCollection<long> StoreIds);
+    IReadOnlyCollection<long> StoreIds,
+    string Actor = "staff");
 
 public sealed record AccessToken(string Token, int ExpiresInSeconds);
 
@@ -62,10 +64,39 @@ public interface IDeviceAdapter
     Task OpenGateAsync(long deviceId, CancellationToken cancellationToken = default);
 }
 
+public sealed record OpenGateNotice(long DeviceId, DateTime At);
+
+public interface IDeviceNotifier
+{
+    Task OpenGateAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default);
+    Task SyncFacesAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default);
+}
+
+public sealed class NullDeviceNotifier : IDeviceNotifier
+{
+    public Task OpenGateAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    public Task SyncFacesAsync(long deviceId, DateTime at, CancellationToken cancellationToken = default) => Task.CompletedTask;
+}
+
 public interface IPaymentGateway
 {
     string Channel { get; }
     Task<string> CreateChargeAsync(string orderNo, decimal amount, CancellationToken cancellationToken = default);
+}
+
+public interface ISmsProvider
+{
+    Task<string> SendAsync(string phone, string content, CancellationToken cancellationToken = default);
+}
+
+public interface IWeChatMessageProvider
+{
+    Task<string> SendAsync(long memberId, string content, CancellationToken cancellationToken = default);
+}
+
+public interface IContractSigner
+{
+    Task<string> SignAsync(long contractId, string memberName, string content, CancellationToken cancellationToken = default);
 }
 
 public interface IDomainEventDispatcher
@@ -94,6 +125,7 @@ public sealed class SystemTenantContext : ITenantContext
     public long TenantId => 0;
     public long StoreId => 0;
     public long UserId => 0;
+    public string Actor => "staff";
     public bool BypassStoreFilter => true;
     public bool IsAuthenticated => false;
     public string? IpAddress => null;

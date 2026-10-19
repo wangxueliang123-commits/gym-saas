@@ -22,6 +22,9 @@ public static class DependencyInjection
         services.AddSingleton<IDomainEventDispatcher, LoggingDomainEventDispatcher>();
         services.AddSingleton<IDeviceAdapter, NullDeviceAdapter>();
         services.AddSingleton<IPaymentGateway, NullPaymentGateway>();
+        services.AddSingleton<ISmsProvider, StubSmsProvider>();
+        services.AddSingleton<IWeChatMessageProvider, StubWeChatMessageProvider>();
+        services.AddSingleton<IContractSigner, StubContractSigner>();
 
         var redis = configuration.GetConnectionString("Redis");
         if (string.IsNullOrWhiteSpace(redis))
@@ -29,11 +32,26 @@ public static class DependencyInjection
         else
             services.AddSingleton<ICacheService>(_ => new RedisCacheService(redis));
 
-        var sql = configuration.GetConnectionString("SqlServer");
-        if (string.IsNullOrWhiteSpace(sql))
-            sql = "Server=(localdb)\\mssqllocaldb;Database=GymSaaS;Trusted_Connection=True;TrustServerCertificate=True";
+        var provider = configuration["Database:Provider"];
+        if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            var environment = configuration["ASPNETCORE_ENVIRONMENT"]
+                ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (string.Equals(environment, "Production", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Database:Provider=Sqlite 只能用于开发预览。生产环境请使用 SQL Server。");
 
-        services.AddDbContext<GymDbContext>(options => options.UseSqlServer(sql));
+            var sqlite = configuration.GetConnectionString("Sqlite");
+            if (string.IsNullOrWhiteSpace(sqlite))
+                sqlite = "Data Source=gym-dev.db";
+            services.AddDbContext<GymDbContext>(options => options.UseSqlite(sqlite));
+        }
+        else
+        {
+            var sql = configuration.GetConnectionString("SqlServer");
+            if (string.IsNullOrWhiteSpace(sql))
+                sql = "Server=(localdb)\\mssqllocaldb;Database=GymSaaS;Trusted_Connection=True;TrustServerCertificate=True";
+            services.AddDbContext<GymDbContext>(options => options.UseSqlServer(sql));
+        }
         services.AddScoped<IGymDbContext>(sp => sp.GetRequiredService<GymDbContext>());
         return services;
     }
