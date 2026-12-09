@@ -357,7 +357,7 @@ public sealed class RefundPreviewHandler : IRequestHandler<RefundPreviewQuery, R
     public async Task<RefundPreviewDto> Handle(RefundPreviewQuery request, CancellationToken cancellationToken)
     {
         var (card, type) = await CardOps.LoadAsync(_db, request.Id, cancellationToken);
-        var recognized = await _db.RevenueRecognitions.Where(item => item.MemberCardId == card.Id).SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+        var recognized = (await _db.RevenueRecognitions.Where(item => item.MemberCardId == card.Id).Select(item => item.Amount).ToListAsync(cancellationToken)).Sum();
         var amount = MembershipRules.UnusedValue(card, type, _time.GetUtcNow().UtcDateTime);
         return new RefundPreviewDto(amount, recognized, type.Price, type.Kind, card.Status);
     }
@@ -382,7 +382,7 @@ public sealed class RefundMemberCardHandler : IRequestHandler<RefundMemberCardCo
         CardOps.EnsureOperable(card);
         var now = _time.GetUtcNow().UtcDateTime;
         var amount = MembershipRules.UnusedValue(card, type, now);
-        var recognized = await _db.RevenueRecognitions.Where(item => item.MemberCardId == card.Id).SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+        var recognized = (await _db.RevenueRecognitions.Where(item => item.MemberCardId == card.Id).Select(item => item.Amount).ToListAsync(cancellationToken)).Sum();
         var order = await _db.Orders.Where(item => item.MemberId == card.MemberId && item.OrderType.StartsWith("card"))
             .OrderByDescending(item => item.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
