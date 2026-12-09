@@ -1,4 +1,5 @@
 using Gym.Application.Clients;
+using Gym.Application.Operations;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
@@ -81,6 +82,10 @@ public sealed class MemberAppController : MemberAppControllerBase
     [HttpGet("body-tests")]
     public async Task<IActionResult> BodyTests(CancellationToken cancellationToken) =>
         OkEnvelope(await Sender.Send(new ListMemberBodyTestsQuery(), cancellationToken));
+
+    [HttpPost("class-reviews")]
+    public async Task<IActionResult> Review([FromBody] CreateClassReviewCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 
     [HttpGet("checkins")]
     public async Task<IActionResult> Checkins([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default) =>

@@ -210,8 +210,8 @@ public class ClassPtBatchTests : IClassFixture<GymApiFactory>
         renewedPackage.GetProperty("totalLessons").GetInt32().Should().Be(8);
 
         var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(coupons)).Should().Be(50100);
+        coupons.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(coupons)).Should().Be(40303);
     }
 
     private async Task<long> CreateMember(string token, long storeId, string name, string phone)

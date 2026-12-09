@@ -28,7 +28,9 @@ public sealed class GymApiFactory : WebApplicationFactory<Program>
                 ["RateLimiting:PermitLimit"] = "100000",
                 ["RateLimiting:AuthPermitLimit"] = "100000",
                 ["ConnectionStrings:Redis"] = "",
-                ["ConnectionStrings:SqlServer"] = ""
+                ["ConnectionStrings:SqlServer"] = "",
+                ["Payments:Wechat:NotifySecret"] = "test-notify-secret",
+                ["Esign:NotifySecret"] = "test-esign-secret"
             });
         });
         builder.ConfigureServices(services =>

@@ -10,6 +10,7 @@ using Gym.Api.Tenancy;
 using Gym.Application;
 using Gym.Application.Abstractions;
 using Gym.Infrastructure;
+using Gym.Infrastructure.Adapters;
 using Gym.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -35,6 +36,14 @@ builder.Host.UseSerilog((context, _, configuration) => configuration
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+var smsConfigured = builder.Configuration["Sms:ExposeDebugCode"];
+var exposeSmsCode = string.IsNullOrWhiteSpace(smsConfigured)
+    ? builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
+    : bool.TryParse(smsConfigured, out var smsParsed) && smsParsed;
+builder.Services.AddSingleton<IStaffSmsOptions>(new StaffSmsOptions(
+    exposeSmsCode,
+    builder.Configuration.GetValue("Sms:MinIntervalSeconds", 60),
+    builder.Configuration.GetValue("Sms:HourlyCap", 5)));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Section));
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<HttpTenantContext>();

@@ -265,3 +265,69 @@ public static class LeadStages
 
     public static readonly string[] All = [New, Following, Trial, Won, Lost, Pool];
 }
+
+public static class InvoiceStatuses
+{
+    public const string Pending = "pending";
+    public const string Issued = "issued";
+    public const string Rejected = "rejected";
+    public static readonly string[] All = [Pending, Issued, Rejected];
+}
+
+public static class ApprovalStatuses
+{
+    public const string Pending = "pending";
+    public const string Approved = "approved";
+    public const string Rejected = "rejected";
+    public static readonly string[] All = [Pending, Approved, Rejected];
+}
+
+public static class CardApprovalTypes
+{
+    public static readonly string[] All = ["open", "renew", "upgrade", "transfer", "leave", "extend", "refund"];
+}
+
+public static class ShiftNames
+{
+    public const string Morning = "morning";
+    public const string Evening = "evening";
+    public const string Night = "night";
+    public static readonly string[] All = [Morning, Evening, Night];
+}
+
+public static class ShiftStatuses
+{
+    public const string Open = "open";
+    public const string Closed = "closed";
+}
+
+public static class AttendanceStatuses
+{
+    public const string Present = "present";
+    public const string Late = "late";
+    public const string Leave = "leave";
+    public static readonly string[] All = [Present, Late, Leave];
+}
+
+public static class MaintenanceKinds
+{
+    public const string Repair = "repair";
+    public const string Maintain = "maintain";
+    public static readonly string[] All = [Repair, Maintain];
+}
+
+public static class MaintenanceStatuses
+{
+    public const string Open = "open";
+    public const string Doing = "doing";
+    public const string Done = "done";
+    public static readonly string[] All = [Open, Doing, Done];
+}
+
+public static class TicketStatuses
+{
+    public const string Open = "open";
+    public const string Processing = "processing";
+    public const string Closed = "closed";
+    public static readonly string[] All = [Open, Processing, Closed];
+}

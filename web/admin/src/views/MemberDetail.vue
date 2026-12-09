@@ -8,7 +8,7 @@ type Tag = { id: string; name: string };
 type Card = { id: string; cardNo: string; cardName: string | null; status: string; remainTimes: number | null; endAt: string | null };
 type Checkin = { id: string; method: string; checkinAt: string };
 type Booking = { kind: string; id: string; title: string; startAt: string; status: string };
-type BodyTest = { id: string; height: number | null; weight: number | null; bodyFat: number | null; muscleMass: number | null; testAt: string };
+type BodyTest = { id: string; height: number | null; weight: number | null; bodyFat: number | null; muscleMass: number | null; testAt: string; photos: string[] };
 type Detail = {
   id: string; name: string; phone: string; gender: number; status: string; source: string | null;
   qrCode: string | null; emergencyContact: string | null; remark: string | null; healthContent: string | null;
@@ -21,7 +21,7 @@ const member = ref<Detail | null>(null);
 const tags = ref<Tag[]>([]);
 const tests = ref<BodyTest[]>([]);
 const selectedTags = ref<string[]>([]);
-const testForm = reactive({ height: undefined as number | undefined, weight: undefined as number | undefined, bodyFat: undefined as number | undefined, muscleMass: undefined as number | undefined });
+const testForm = reactive({ height: undefined as number | undefined, weight: undefined as number | undefined, bodyFat: undefined as number | undefined, muscleMass: undefined as number | undefined, photos: "" });
 const sourceId = ref("");
 const bookingKind: Record<string, string> = { class: "团课", pt: "私教" };
 const bookingStatus: Record<string, string> = {
@@ -47,7 +47,8 @@ async function saveTags() {
 }
 
 async function addTest() {
-  await api(`/admin/members/${route.params.id}/body-tests`, { method: "POST", body: testForm });
+  const photos = testForm.photos.split(/[\s,]+/).map((item) => item.trim()).filter(Boolean);
+  await api(`/admin/members/${route.params.id}/body-tests`, { method: "POST", body: { ...testForm, photos } });
   ElMessage.success("体测已记录");
   await load();
 }
@@ -134,6 +135,7 @@ onMounted(load);
         <el-form-item label="体重"><el-input-number v-model="testForm.weight" :min="0" /></el-form-item>
         <el-form-item label="体脂"><el-input-number v-model="testForm.bodyFat" :min="0" /></el-form-item>
         <el-form-item label="肌肉"><el-input-number v-model="testForm.muscleMass" :min="0" /></el-form-item>
+        <el-form-item label="照片"><el-input v-model="testForm.photos" placeholder="图片地址，多个用逗号分隔" style="width: 280px" /></el-form-item>
         <el-button type="primary" @click="addTest">记录</el-button>
       </el-form>
       <el-table :data="tests">
@@ -142,6 +144,7 @@ onMounted(load);
         <el-table-column prop="weight" label="体重" />
         <el-table-column prop="bodyFat" label="体脂" />
         <el-table-column prop="muscleMass" label="肌肉" />
+        <el-table-column label="照片"><template #default="{ row }">{{ (row.photos || []).join(" ") }}</template></el-table-column>
       </el-table>
     </template>
 

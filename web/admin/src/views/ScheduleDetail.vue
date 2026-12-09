@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api, can, formatBeijing } from "../api";
@@ -14,6 +14,8 @@ type Detail = { schedule: Schedule; items: Booking[] };
 const route = useRoute();
 const detail = ref<Detail | null>(null);
 const memberId = ref("");
+const reviews = ref<{ id: string; memberId: string; score: number; comment: string | null }[]>([]);
+const review = reactive({ memberId: "", score: 5, comment: "" });
 const statusText: Record<string, string> = {
   scheduled: "已排课", cancelled: "已取消", booked: "已预约", waitlist: "候补",
   checked_in: "已签到", noshow: "爽约"
@@ -25,6 +27,18 @@ function formatTime(value: string) {
 
 async function load() {
   detail.value = await api<Detail>(`/admin/class-schedules/${route.params.id}/bookings`);
+  reviews.value = await api(`/admin/class-reviews?scheduleId=${route.params.id}`);
+}
+
+async function addReview() {
+  try {
+    await api("/admin/class-reviews", { method: "POST", body: { scheduleId: route.params.id, memberId: review.memberId, score: review.score, comment: review.comment || null } });
+    review.comment = "";
+    ElMessage.success("已记录评价");
+    await load();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "评价失败");
+  }
 }
 
 async function book() {
@@ -96,10 +110,24 @@ onMounted(load);
         </template>
       </el-table-column>
     </el-table>
+
+    <h3>课后评价</h3>
+    <div v-if="can('class:book')" class="book">
+      <el-input v-model="review.memberId" placeholder="会员 ID" style="width: 180px" />
+      <el-input-number v-model="review.score" :min="1" :max="5" />
+      <el-input v-model="review.comment" placeholder="评价" style="width: 240px" />
+      <el-button type="primary" @click="addReview">提交</el-button>
+    </div>
+    <el-table :data="reviews">
+      <el-table-column prop="memberId" label="会员" />
+      <el-table-column prop="score" label="评分" />
+      <el-table-column prop="comment" label="内容" />
+    </el-table>
   </el-card>
 </template>
 
 <style scoped>
 .header, .book { display: flex; gap: 8px; align-items: center; }
 .book { margin: 16px 0; }
+h3 { margin-top: 20px; }
 </style>

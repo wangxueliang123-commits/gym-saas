@@ -46,6 +46,7 @@ public class BodyTest : TenantEntity
     public decimal? BodyFat { get; set; }
     public decimal? MuscleMass { get; set; }
     public string? Data { get; set; }
+    public string? Photos { get; set; }
     public DateTime TestAt { get; set; }
 }
 

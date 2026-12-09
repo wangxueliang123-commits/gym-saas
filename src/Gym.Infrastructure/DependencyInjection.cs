@@ -23,6 +23,9 @@ public static class DependencyInjection
         services.AddSingleton<IDeviceAdapter, NullDeviceAdapter>();
         services.AddSingleton<IPaymentGateway, NullPaymentGateway>();
         services.AddSingleton<ISmsProvider, StubSmsProvider>();
+        services.AddSingleton<IStaffSmsOptions>(sp => StaffSmsOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<INotifySignatureVerifier, HmacNotifySignatureVerifier>();
         services.AddSingleton<IWeChatMessageProvider, StubWeChatMessageProvider>();
         services.AddSingleton<IContractSigner, StubContractSigner>();
 

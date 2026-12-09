@@ -20,12 +20,14 @@ public sealed class AuthController : ApiControllerBase
     [AllowAnonymous]
     [EnableRateLimiting("auth")]
     [HttpPost("sms-code")]
-    public IActionResult SmsCode() => Todo();
+    public async Task<IActionResult> SmsCode([FromBody] SendStaffSmsCodeCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 
     [AllowAnonymous]
     [EnableRateLimiting("auth")]
     [HttpPost("sms-login")]
-    public IActionResult SmsLogin() => Todo();
+    public async Task<IActionResult> SmsLogin([FromBody] StaffSmsLoginCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 
     [AllowAnonymous]
     [EnableRateLimiting("auth")]

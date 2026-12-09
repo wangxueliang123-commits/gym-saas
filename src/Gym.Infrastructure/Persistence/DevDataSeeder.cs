@@ -12,7 +12,10 @@ public static class DevDataSeeder
     public static async Task SeedAsync(GymDbContext db, IPasswordHasher passwords, IConfiguration configuration, CancellationToken cancellationToken = default)
     {
         if (await db.Tenants.IgnoreQueryFilters().AnyAsync(t => t.Code == "fitpro" && !t.IsDeleted, cancellationToken))
+        {
+            await EnsurePlatformExtras(db, passwords, configuration, cancellationToken);
             return;
+        }
 
         var password = configuration["Seed:AdminPassword"];
         if (string.IsNullOrWhiteSpace(password))
@@ -96,7 +99,7 @@ public static class DevDataSeeder
             CreatedAt = now
         });
 
-        var frontUser = CreateUser(tenant.Id, store.Id, "frontdesk01", "前台小王", passwords.Hash(password), now);
+        var frontUser = CreateUser(tenant.Id, store.Id, "frontdesk01", "前台小王", passwords.Hash(password), now, "13800001111");
         var viewUser = CreateUser(tenant.Id, store.Id, "viewer01", "只读账号", passwords.Hash(password), now);
         var coachUser = CreateUser(tenant.Id, store.Id, "coach01", "教练李明", passwords.Hash(password), now);
         db.Users.AddRange(frontUser, viewUser, coachUser);
@@ -138,6 +141,58 @@ public static class DevDataSeeder
         db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "高意向", CreatedAt = now });
         db.MemberTags.Add(new MemberTag { TenantId = tenant.Id, StoreId = 0, Name = "体验客户", CreatedAt = now });
         await db.SaveChangesAsync(cancellationToken);
+        await EnsurePlatformExtras(db, passwords, configuration, cancellationToken);
+    }
+
+    private static async Task EnsurePlatformExtras(GymDbContext db, IPasswordHasher passwords, IConfiguration configuration, CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        if (!await db.Plans.AnyAsync(item => !item.IsDeleted, cancellationToken))
+        {
+            db.Plans.AddRange(
+                new Gym.Domain.Platform.Plan { Code = "basic", Name = "基础版", PriceYear = 2980m, MaxStores = 1, Features = "会员、卡务、签到、团课、私教、收银", Status = Statuses.Active, CreatedAt = now },
+                new Gym.Domain.Platform.Plan { Code = "pro", Name = "专业版", PriceYear = 5980m, MaxStores = 5, Features = "基础版 + 营销、销售、提成、合同", Status = Statuses.Active, CreatedAt = now },
+                new Gym.Domain.Platform.Plan { Code = "chain", Name = "连锁版", PriceYear = 9800m, MaxStores = 50, Features = "专业版 + 总部、分账、数据大屏", Status = Statuses.Active, CreatedAt = now });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (await db.Tenants.IgnoreQueryFilters().AnyAsync(item => item.Code == "platform" && !item.IsDeleted, cancellationToken))
+            return;
+
+        var password = configuration["Seed:AdminPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+            password = "Passw0rd!";
+        var tenant = new Tenant
+        {
+            Code = "platform",
+            Name = "平台运营",
+            Plan = "chain",
+            Status = Statuses.Active,
+            ExpireAt = now.AddYears(10),
+            MaxStores = 1,
+            CreatedAt = now
+        };
+        db.Tenants.Add(tenant);
+        await db.SaveChangesAsync(cancellationToken);
+        tenant.TenantId = tenant.Id;
+        var store = new Store
+        {
+            TenantId = tenant.Id,
+            Name = "平台",
+            Status = Statuses.Active,
+            CreatedAt = now
+        };
+        db.Stores.Add(store);
+        await db.SaveChangesAsync(cancellationToken);
+        store.StoreId = store.Id;
+        var role = new Role { TenantId = tenant.Id, StoreId = store.Id, Code = RoleCodes.Platform, Name = "平台管理员", CreatedAt = now };
+        db.Roles.Add(role);
+        await db.SaveChangesAsync(cancellationToken);
+        var user = CreateUser(tenant.Id, store.Id, "platform01", "平台管理员", passwords.Hash(password), now, "13900000001");
+        db.Users.Add(user);
+        await db.SaveChangesAsync(cancellationToken);
+        db.UserRoles.Add(new UserRole { TenantId = tenant.Id, StoreId = store.Id, UserId = user.Id, RoleId = role.Id, CreatedAt = now });
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private static readonly string[] CoachPermissionCodes =
@@ -153,13 +208,14 @@ public static class DevDataSeeder
         PermissionCodes.CommissionView
     ];
 
-    private static User CreateUser(long tenantId, long storeId, string userName, string displayName, string passwordHash, DateTime now) => new()
+    private static User CreateUser(long tenantId, long storeId, string userName, string displayName, string passwordHash, DateTime now, string? phone = null) => new()
     {
         TenantId = tenantId,
         StoreId = storeId,
         UserName = userName,
         DisplayName = displayName,
         PasswordHash = passwordHash,
+        Phone = phone,
         Status = Statuses.Active,
         CreatedAt = now
     };

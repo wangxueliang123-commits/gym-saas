@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentValidation;
 using Gym.Application.Abstractions;
 using Gym.Application.Common;
@@ -21,7 +22,8 @@ public record BodyTestDto(
     decimal? BodyFat,
     decimal? MuscleMass,
     string? Data,
-    DateTime TestAt);
+    DateTime TestAt,
+    IReadOnlyList<string> Photos);
 
 public record ListBodyTestsQuery(long MemberId) : IRequest<IReadOnlyList<BodyTestDto>>;
 
@@ -32,7 +34,8 @@ public record CreateBodyTestCommand(
     decimal? BodyFat,
     decimal? MuscleMass,
     string? Data,
-    DateTime? TestAt) : IRequest<BodyTestDto>;
+    DateTime? TestAt,
+    List<string>? Photos = null) : IRequest<BodyTestDto>;
 
 public record MergeMembersCommand(long Id, long SourceId) : IRequest<MemberDetailDto>;
 
@@ -78,8 +81,10 @@ public sealed class CreateBodyTestCommandValidator : AbstractValidator<CreateBod
     public CreateBodyTestCommandValidator()
     {
         RuleFor(x => x.MemberId).GreaterThan(0);
-        RuleFor(x => x.Data).Must((cmd, _) => cmd.Height is not null || cmd.Weight is not null || cmd.BodyFat is not null || cmd.MuscleMass is not null || !string.IsNullOrWhiteSpace(cmd.Data))
+        RuleFor(x => x.Data).Must((cmd, _) => cmd.Height is not null || cmd.Weight is not null || cmd.BodyFat is not null || cmd.MuscleMass is not null || !string.IsNullOrWhiteSpace(cmd.Data) || cmd.Photos is { Count: > 0 })
             .WithMessage("请至少填写一项体测数据");
+        RuleFor(x => x.Photos).Must(photos => photos is null || photos.Count <= 6).WithMessage("体测照片最多 6 张");
+        RuleForEach(x => x.Photos).Must(photo => BodyTestPhotos.IsSafe(photo)).WithMessage("体测照片地址无效");
     }
 }
 
@@ -185,11 +190,11 @@ public sealed class ListBodyTestsHandler : IRequestHandler<ListBodyTestsQuery, I
     {
         if (!await _db.Members.AnyAsync(member => member.Id == request.MemberId, cancellationToken))
             throw new BusinessException(ErrorCodes.MemberNotFound, "会员不存在");
-        return await _db.BodyTests.AsNoTracking()
+        var rows = await _db.BodyTests.AsNoTracking()
             .Where(item => item.MemberId == request.MemberId)
             .OrderByDescending(item => item.TestAt)
-            .Select(item => new BodyTestDto(item.Id, item.MemberId, item.Height, item.Weight, item.BodyFat, item.MuscleMass, item.Data, item.TestAt))
             .ToListAsync(cancellationToken);
+        return rows.Select(item => new BodyTestDto(item.Id, item.MemberId, item.Height, item.Weight, item.BodyFat, item.MuscleMass, item.Data, item.TestAt, BodyTestPhotos.Read(item.Photos))).ToList();
     }
 }
 
@@ -220,12 +225,37 @@ public sealed class CreateBodyTestHandler : IRequestHandler<CreateBodyTestComman
             BodyFat = request.BodyFat,
             MuscleMass = request.MuscleMass,
             Data = request.Data,
+            Photos = BodyTestPhotos.Write(request.Photos),
             TestAt = request.TestAt ?? _time.GetUtcNow().UtcDateTime,
             CreatedBy = _tenant.UserId
         };
         _db.BodyTests.Add(test);
         await _db.SaveChangesAsync(cancellationToken);
-        return new BodyTestDto(test.Id, test.MemberId, test.Height, test.Weight, test.BodyFat, test.MuscleMass, test.Data, test.TestAt);
+        return new BodyTestDto(test.Id, test.MemberId, test.Height, test.Weight, test.BodyFat, test.MuscleMass, test.Data, test.TestAt, BodyTestPhotos.Read(test.Photos));
+    }
+}
+
+internal static class BodyTestPhotos
+{
+    public static bool IsSafe(string? photo)
+    {
+        if (string.IsNullOrWhiteSpace(photo) || photo.Length > 500)
+            return false;
+        if (photo.Contains('\\') || photo.Contains("..", StringComparison.Ordinal))
+            return false;
+        return photo.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || photo.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            || photo.StartsWith("/api/", StringComparison.Ordinal);
+    }
+
+    public static string? Write(IReadOnlyList<string>? photos) =>
+        photos is null || photos.Count == 0 ? null : JsonSerializer.Serialize(photos, JsonDefaults.Options);
+
+    public static IReadOnlyList<string> Read(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return Array.Empty<string>();
+        return JsonSerializer.Deserialize<List<string>>(json, JsonDefaults.Options) ?? new List<string>();
     }
 }
 

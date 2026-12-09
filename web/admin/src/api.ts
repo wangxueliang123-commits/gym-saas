@@ -2,6 +2,7 @@ export type SessionUser = {
   id: string;
   userName: string;
   displayName: string | null;
+  roles?: string[];
   permissions: string[];
   stores: { id: string; name: string }[];
 };
@@ -30,6 +31,10 @@ export function clearSession() {
 
 export function can(permission: string) {
   return loadSession()?.user.permissions.includes(permission) ?? false;
+}
+
+export function hasRole(role: string) {
+  return loadSession()?.user.roles?.includes(role) ?? false;
 }
 
 export async function login(tenantCode: string, userName: string, password: string) {

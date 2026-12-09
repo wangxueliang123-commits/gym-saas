@@ -5,6 +5,7 @@ using Gym.Domain.Finance;
 using Gym.Domain.Members;
 using Gym.Domain.Operations;
 using Gym.Domain.Organizations;
+using Gym.Domain.Platform;
 using Gym.Domain.Sales;
 using Gym.Domain.Staff;
 using Gym.Domain.Security;
@@ -68,6 +69,18 @@ public interface IGymDbContext
     DbSet<StockLedger> StockLedgers { get; }
     DbSet<Venue> Venues { get; }
     DbSet<VenueBooking> VenueBookings { get; }
+    DbSet<Invoice> Invoices { get; }
+    DbSet<PaymentNotice> PaymentNotices { get; }
+    DbSet<Plan> Plans { get; }
+    DbSet<Announcement> Announcements { get; }
+    DbSet<StoredFile> StoredFiles { get; }
+    DbSet<SupportTicket> SupportTickets { get; }
+    DbSet<CardApproval> CardApprovals { get; }
+    DbSet<ShiftHandover> ShiftHandovers { get; }
+    DbSet<StaffShift> StaffShifts { get; }
+    DbSet<AttendanceRecord> AttendanceRecords { get; }
+    DbSet<MaintenanceOrder> MaintenanceOrders { get; }
+    DbSet<ClassReview> ClassReviews { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

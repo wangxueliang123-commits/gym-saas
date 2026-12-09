@@ -121,8 +121,8 @@ public sealed class OpenMemberCardCommandValidator : AbstractValidator<OpenMembe
         RuleFor(x => x.MemberId).GreaterThan(0);
         RuleFor(x => x.CardTypeId).GreaterThan(0);
         RuleFor(x => x.ActivateMode).Must(m => ActivateModes.All.Contains(m)).WithMessage("开卡方式无效");
-        RuleFor(x => x.CouponId).Null().WithMessage("优惠券将在后续版本支持");
-        RuleFor(x => x.Payments).NotEmpty().WithMessage("请填写支付明细");
+        RuleFor(x => x.CouponId).GreaterThan(0).When(x => x.CouponId is not null);
+        RuleFor(x => x.Payments).NotEmpty().When(x => x.CouponId is null).WithMessage("请填写支付明细");
         RuleForEach(x => x.Payments).ChildRules(p =>
         {
             p.RuleFor(x => x.Channel).Must(c => PayChannels.All.Contains(c)).WithMessage("支付渠道无效");
@@ -245,11 +245,17 @@ public sealed class OpenMemberCardHandler : IRequestHandler<OpenMemberCardComman
         var cardType = await _db.CardTypes.FirstOrDefaultAsync(c => c.Id == request.CardTypeId && c.Status == Statuses.Active, cancellationToken)
             ?? throw new BusinessException(ErrorCodes.CardTypeNotFound, "卡种不存在或已下架");
 
-        var paid = request.Payments.Sum(p => p.Amount);
-        if (paid != cardType.Price)
-            throw new BusinessException(ErrorCodes.ValidationFailed, "支付金额与卡种售价不一致");
-
         var now = _time.GetUtcNow().UtcDateTime;
+        decimal discount = 0;
+        if (request.CouponId is long couponId)
+            discount = await Gym.Application.Marketing.CouponRedeem.Apply(_db, member.Id, couponId, cardType.Price, now, cancellationToken);
+        var due = Math.Round(cardType.Price - discount, 2, MidpointRounding.AwayFromZero);
+        if (due < 0)
+            due = 0;
+        var payments = request.Payments ?? new List<PaymentInput>();
+        var paid = payments.Sum(p => p.Amount);
+        if (paid != due)
+            throw new BusinessException(ErrorCodes.ValidationFailed, "支付金额与应付金额不一致");
         var immediate = request.ActivateMode == ActivateModes.Immediate;
         var card = new MemberCard
         {
@@ -275,10 +281,11 @@ public sealed class OpenMemberCardHandler : IRequestHandler<OpenMemberCardComman
             MemberId = member.Id,
             OrderType = "card",
             TotalAmount = cardType.Price,
-            DiscountAmount = 0,
+            DiscountAmount = discount,
             PaidAmount = paid,
             Status = Statuses.Paid,
             SalesId = request.SalesId,
+            MemberCouponId = request.CouponId,
             CreatedBy = _tenant.UserId
         };
         order.Items.Add(new OrderItem
@@ -292,7 +299,7 @@ public sealed class OpenMemberCardHandler : IRequestHandler<OpenMemberCardComman
             Amount = cardType.Price,
             CreatedBy = _tenant.UserId
         });
-        foreach (var payment in request.Payments)
+        foreach (var payment in payments)
         {
             order.Payments.Add(new Payment
             {

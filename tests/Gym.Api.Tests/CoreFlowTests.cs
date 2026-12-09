@@ -133,8 +133,8 @@ public class CoreFlowTests : IClassFixture<GymApiFactory>
         (await ReadCode(forbidden)).Should().Be(40303);
 
         var stub = await Send(frontToken, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        stub.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(stub)).Should().Be(50100);
+        stub.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(stub)).Should().Be(40303);
 
         var health = await _client.GetAsync("/health");
         health.StatusCode.Should().Be(HttpStatusCode.OK);

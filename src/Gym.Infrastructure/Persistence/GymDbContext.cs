@@ -11,6 +11,7 @@ using Gym.Domain.Finance;
 using Gym.Domain.Members;
 using Gym.Domain.Operations;
 using Gym.Domain.Organizations;
+using Gym.Domain.Platform;
 using Gym.Domain.Sales;
 using Gym.Domain.Security;
 using Gym.Domain.Staff;
@@ -24,7 +25,7 @@ public class GymDbContext : DbContext, IGymDbContext
     private static readonly HashSet<string> UnlimitedStrings = new(StringComparer.Ordinal)
     {
         "Data", "Config", "Rule", "Rules", "StoreScope", "TimeRule", "Before", "After", "Summary",
-        "Content", "PriceRule", "ResponseBody", "Remark", "Note"
+        "Content", "PriceRule", "ResponseBody", "Remark", "Note", "Photos", "Payload", "Features", "Reply"
     };
 
     private static readonly HashSet<string> Audited = new(StringComparer.Ordinal)
@@ -104,6 +105,18 @@ public class GymDbContext : DbContext, IGymDbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<PaymentNotice> PaymentNotices => Set<PaymentNotice>();
+    public DbSet<Plan> Plans => Set<Plan>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+    public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
+    public DbSet<CardApproval> CardApprovals => Set<CardApproval>();
+    public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
+    public DbSet<StaffShift> StaffShifts => Set<StaffShift>();
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<MaintenanceOrder> MaintenanceOrders => Set<MaintenanceOrder>();
+    public DbSet<ClassReview> ClassReviews => Set<ClassReview>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -151,6 +164,12 @@ public class GymDbContext : DbContext, IGymDbContext
         modelBuilder.Entity<IdempotencyRecord>().HasIndex(i => new { i.TenantId, i.Key }).IsUnique();
         modelBuilder.Entity<RefreshToken>().HasIndex(t => t.TokenHash);
         modelBuilder.Entity<Permission>().HasQueryFilter(p => !p.IsDeleted);
+        modelBuilder.Entity<Plan>().HasQueryFilter(p => !p.IsDeleted);
+        modelBuilder.Entity<Announcement>().HasQueryFilter(p => !p.IsDeleted);
+        modelBuilder.Entity<PaymentNotice>().HasQueryFilter(p => !p.IsDeleted);
+        SoftDeleteUnique(modelBuilder.Entity<Plan>().HasIndex(p => p.Code).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<PaymentNotice>().HasIndex(p => new { p.Channel, p.EventId }).IsUnique());
+        SoftDeleteUnique(modelBuilder.Entity<StoredFile>().HasIndex(f => new { f.TenantId, f.Token }).IsUnique());
 
         ApplyTenantFilters(modelBuilder);
         ApplyConventions(modelBuilder);

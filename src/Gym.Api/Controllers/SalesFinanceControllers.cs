@@ -121,12 +121,16 @@ public sealed class InvoicesController : AdminControllerBase
 {
     [HasPermission(PermissionCodes.FinanceView)]
     [HttpGet]
-    public IActionResult List() => InvoiceTodo();
+    public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default) =>
+        OkEnvelope(await Sender.Send(new ListInvoicesQuery(status, page, pageSize), cancellationToken));
 
     [HasPermission(PermissionCodes.FinanceView)]
     [HttpPost]
-    public IActionResult Create() => InvoiceTodo();
+    public async Task<IActionResult> Create([FromBody] CreateInvoiceCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command, cancellationToken));
 
-    private IActionResult InvoiceTodo() =>
-        StatusCode(StatusCodes.Status501NotImplemented, ApiResponse<object>.Fail(ErrorCodes.NotImplemented, "发票申请将在后续版本支持", TraceId));
+    [HasPermission(PermissionCodes.FinanceSettle)]
+    [HttpPatch("{id:long}/status")]
+    public async Task<IActionResult> Status(long id, [FromBody] UpdateInvoiceStatusCommand command, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(command with { Id = id }, cancellationToken));
 }

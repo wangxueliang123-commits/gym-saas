@@ -23,6 +23,11 @@ public sealed class CheckinsController : AdminControllerBase
     public async Task<IActionResult> List([FromQuery] long? memberId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default) =>
         OkEnvelope(await Sender.Send(new ListCheckinsQuery(memberId, page, pageSize), cancellationToken));
 
+    [HasPermission(PermissionCodes.CheckinView)]
+    [HttpGet("exits")]
+    public async Task<IActionResult> Exits([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default) =>
+        OkEnvelope(await Sender.Send(new ListExitsQuery(page, pageSize), cancellationToken));
+
     [HasPermission(PermissionCodes.CheckinCreate)]
     [HttpPost("{id:long}/checkout")]
     public async Task<IActionResult> Checkout(long id, CancellationToken cancellationToken) =>
