@@ -38,7 +38,7 @@ public class ClientAppBatchTests : IClassFixture<GymApiFactory>
             && OffsetTime.IsMatch(item.GetProperty("at").GetString()!));
 
         var upload = await ReadData(await Send(token, storeId, HttpMethod.Post, "/api/v1/admin/files/upload-token", new { fileName = "头像.png", contentType = "image/png" }));
-        upload.GetProperty("uploadUrl").GetString().Should().StartWith("stub-upload://");
+        upload.GetProperty("uploadUrl").GetString().Should().StartWith("/api/v1/admin/files/");
         upload.GetProperty("fileUrl").GetString().Should().Contain("头像.png");
         OffsetTime.IsMatch(upload.GetProperty("expireAt").GetString()!).Should().BeTrue();
         var badFile = await Send(token, storeId, HttpMethod.Post, "/api/v1/admin/files/upload-token", new { fileName = "../secret.png" });
@@ -202,10 +202,10 @@ public class ClientAppBatchTests : IClassFixture<GymApiFactory>
         (await ReadData(await Send(memberToken, storeId, HttpMethod.Get, "/api/v1/member/body-tests"))).GetArrayLength().Should().Be(0);
 
         var platform = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        platform.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(platform)).Should().Be(50100);
+        platform.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(platform)).Should().Be(40303);
         var sms = await _client.PostAsJsonAsync("/api/v1/auth/sms-login", new { });
-        sms.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
+        sms.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     private async Task<long> CreateMember(string token, long storeId, string name, string phone)

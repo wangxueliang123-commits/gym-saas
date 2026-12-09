@@ -72,3 +72,29 @@ public class DailySettlement : TenantEntity
     public string? Summary { get; set; }
     public long? OperatorId { get; set; }
 }
+
+[Table("Invoices")]
+public class Invoice : TenantEntity
+{
+    public long? OrderId { get; set; }
+    public long? MemberId { get; set; }
+    public string Title { get; set; } = "";
+    public string? TaxNo { get; set; }
+    public decimal Amount { get; set; }
+    public string Kind { get; set; } = "personal";
+    public string Status { get; set; } = InvoiceStatuses.Pending;
+    public string? InvoiceNo { get; set; }
+    public string? Remark { get; set; }
+    public DateTime? IssuedAt { get; set; }
+}
+
+[Table("PaymentNotices")]
+public class PaymentNotice : BaseEntity
+{
+    public string Channel { get; set; } = "";
+    public string EventId { get; set; } = "";
+    public string? OrderNo { get; set; }
+    public string? TradeNo { get; set; }
+    public bool Applied { get; set; }
+    public string Message { get; set; } = "";
+}

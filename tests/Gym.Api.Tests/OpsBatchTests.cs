@@ -157,11 +157,11 @@ public class OpsBatchTests : IClassFixture<GymApiFactory>
         (await ReadData(faces)).EnumerateArray().Should().Contain(item => item.GetProperty("name").GetString() == "租柜会员");
 
         var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(coupons)).Should().Be(50100);
+        coupons.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(coupons)).Should().Be(40303);
         var contracts = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/announcements");
-        contracts.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(contracts)).Should().Be(50100);
+        contracts.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(contracts)).Should().Be(40303);
     }
 
     private Task<HttpResponseMessage> Device(HttpMethod method, string url, long deviceId, string secret, object? body = null)

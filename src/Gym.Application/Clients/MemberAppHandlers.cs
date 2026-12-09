@@ -48,7 +48,7 @@ public record WxPayParamsDto(string AppId, string TimeStamp, string NonceStr, st
 
 public record MemberContractDto(long Id, string? TemplateName, string? Content, string? FileUrl, DateTime? SignedAt, string Status);
 
-public record BodyTestDto(long Id, decimal? Height, decimal? Weight, decimal? BodyFat, decimal? MuscleMass, DateTime TestAt);
+public record BodyTestDto(long Id, decimal? Height, decimal? Weight, decimal? BodyFat, decimal? MuscleMass, DateTime TestAt, IReadOnlyList<string> Photos);
 
 public record MemberPointsDto(int Balance, IReadOnlyList<PointLedgerDto> Items);
 
@@ -597,11 +597,11 @@ public sealed class ListMemberBodyTestsHandler : IRequestHandler<ListMemberBodyT
     public async Task<IReadOnlyList<BodyTestDto>> Handle(ListMemberBodyTestsQuery request, CancellationToken cancellationToken)
     {
         ClientActors.RequireMember(_tenant);
-        return await _db.BodyTests.AsNoTracking()
+        var rows = await _db.BodyTests.AsNoTracking()
             .Where(item => item.MemberId == _tenant.UserId)
             .OrderByDescending(item => item.TestAt)
-            .Select(item => new BodyTestDto(item.Id, item.Height, item.Weight, item.BodyFat, item.MuscleMass, item.TestAt))
             .ToListAsync(cancellationToken);
+        return rows.Select(item => new BodyTestDto(item.Id, item.Height, item.Weight, item.BodyFat, item.MuscleMass, item.TestAt, Gym.Application.Members.BodyTestPhotos.Read(item.Photos))).ToList();
     }
 }
 

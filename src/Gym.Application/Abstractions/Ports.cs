@@ -89,6 +89,25 @@ public interface ISmsProvider
     Task<string> SendAsync(string phone, string content, CancellationToken cancellationToken = default);
 }
 
+public interface IStaffSmsOptions
+{
+    bool ExposeDebugCode { get; }
+    int MinIntervalSeconds { get; }
+    int HourlyCap { get; }
+}
+
+public interface IFileStorage
+{
+    Task SaveAsync(string relativePath, Stream content, CancellationToken cancellationToken = default);
+    Task<byte[]> ReadAsync(string relativePath, CancellationToken cancellationToken = default);
+}
+
+public interface INotifySignatureVerifier
+{
+    bool IsConfigured(string channel);
+    bool Verify(string channel, string body, string? signature);
+}
+
 public interface IWeChatMessageProvider
 {
     Task<string> SendAsync(long memberId, string content, CancellationToken cancellationToken = default);

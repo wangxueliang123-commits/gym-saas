@@ -177,11 +177,11 @@ public class StaffReportsBatchTests : IClassFixture<GymApiFactory>
         (await ReadData(await Send(token, storeId, HttpMethod.Get, "/api/v1/admin/settings/rules"))).GetProperty("cancelLeadHours").GetInt32().Should().Be(4);
 
         var audit = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        audit.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(audit)).Should().Be(50100);
+        audit.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(audit)).Should().Be(40303);
         var memberCoupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/announcements");
-        memberCoupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(memberCoupons)).Should().Be(50100);
+        memberCoupons.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(memberCoupons)).Should().Be(40303);
     }
 
     private static string ChinaMonth()

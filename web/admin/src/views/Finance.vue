@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { api, can } from "../api";
 
@@ -16,6 +16,10 @@ const sources: Record<string, string> = { class: "团课", noshow: "爽约", pt:
 const range = ref<[string, string] | null>(null);
 const day = ref(today());
 const note = ref("");
+type Invoice = { id: string; title: string; amount: number; kind: string; status: string; invoiceNo: string | null; createdAt: string };
+const invoices = ref<Invoice[]>([]);
+const invoice = reactive({ title: "", taxNo: "", amount: 0, kind: "personal", orderId: "", memberId: "", remark: "" });
+const issueNo = ref("");
 const revenue = ref<Revenue | null>(null);
 const deferred = ref<Deferred | null>(null);
 const daily = ref<Daily | null>(null);
@@ -45,17 +49,46 @@ async function submitDaily() {
   }
 }
 
+async function loadInvoices() {
+  const page = await api<{ items: Invoice[] }>("/admin/invoices");
+  invoices.value = page.items;
+}
+
 async function requestInvoice() {
   try {
-    await api("/admin/invoices", { method: "POST", body: {} });
+    await api("/admin/invoices", {
+      method: "POST",
+      body: {
+        title: invoice.title,
+        taxNo: invoice.taxNo || null,
+        amount: invoice.amount,
+        kind: invoice.kind,
+        orderId: invoice.orderId || null,
+        memberId: invoice.memberId || null,
+        remark: invoice.remark || null
+      }
+    });
+    ElMessage.success("已提交发票申请");
+    await loadInvoices();
   } catch (error) {
-    ElMessage.warning(error instanceof Error ? error.message : "发票申请将在后续版本支持");
+    ElMessage.error(error instanceof Error ? error.message : "申请失败");
+  }
+}
+
+async function markIssued(row: Invoice) {
+  try {
+    await api(`/admin/invoices/${row.id}/status`, { method: "PATCH", body: { status: "issued", invoiceNo: issueNo.value } });
+    ElMessage.success("已开票");
+    await loadInvoices();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "更新失败");
   }
 }
 
 onMounted(async () => {
   await loadRevenue();
   await loadDaily();
+  await loadInvoices();
 });
 </script>
 
@@ -115,8 +148,33 @@ onMounted(async () => {
 
   <el-card style="margin-top: 16px">
     <template #header>发票</template>
-    <p>发票申请尚未开通，提交后会提示后续版本支持。</p>
-    <el-button @click="requestInvoice">申请发票</el-button>
+    <el-form inline>
+      <el-form-item label="抬头"><el-input v-model="invoice.title" /></el-form-item>
+      <el-form-item label="类型">
+        <el-select v-model="invoice.kind" style="width: 120px">
+          <el-option label="个人" value="personal" />
+          <el-option label="企业" value="company" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="税号"><el-input v-model="invoice.taxNo" /></el-form-item>
+      <el-form-item label="金额"><el-input-number v-model="invoice.amount" :min="0" :precision="2" /></el-form-item>
+      <el-form-item label="订单"><el-input v-model="invoice.orderId" /></el-form-item>
+      <el-button type="primary" @click="requestInvoice">申请</el-button>
+    </el-form>
+    <div class="toolbar">
+      <el-input v-model="issueNo" placeholder="发票号码" style="width: 200px" />
+    </div>
+    <el-table :data="invoices">
+      <el-table-column prop="title" label="抬头" />
+      <el-table-column prop="amount" label="金额" />
+      <el-table-column prop="status" label="状态" />
+      <el-table-column prop="invoiceNo" label="发票号" />
+      <el-table-column v-if="can('finance:settle')" label="操作">
+        <template #default="{ row }">
+          <el-button v-if="row.status === 'pending'" link type="primary" @click="markIssued(row)">标记已开</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
   </el-card>
 </template>
 

@@ -1,5 +1,6 @@
 using Gym.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gym.Api.Controllers;
@@ -31,7 +32,7 @@ public abstract class MemberAppControllerBase : ApiControllerBase;
 public abstract class CoachControllerBase : ApiControllerBase;
 
 [ApiExplorerSettings(GroupName = "platform")]
-[Microsoft.AspNetCore.Authorization.Authorize]
+[Authorize(Roles = RoleCodes.Platform)]
 public abstract class PlatformControllerBase : ApiControllerBase;
 
 [ApiExplorerSettings(GroupName = "device")]

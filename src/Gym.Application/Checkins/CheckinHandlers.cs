@@ -24,6 +24,10 @@ public record LiveCheckinStatsQuery : IRequest<LiveCheckinStatsDto>;
 
 public record LiveCheckinStatsDto(int InGym);
 
+public record ExitRecordDto(long Id, long MemberId, string MemberName, string Method, DateTime CheckinAt, DateTime CheckoutAt);
+
+public record ListExitsQuery(int Page, int PageSize) : IRequest<PagedResult<ExitRecordDto>>;
+
 public sealed class CheckinCommandValidator : AbstractValidator<CheckinCommand>
 {
     public CheckinCommandValidator()
@@ -235,5 +239,39 @@ public sealed class LiveCheckinStatsHandler : IRequestHandler<LiveCheckinStatsQu
     {
         var count = await _db.Checkins.CountAsync(c => c.CheckoutAt == null, cancellationToken);
         return new LiveCheckinStatsDto(count);
+    }
+}
+
+public sealed class ListExitsHandler : IRequestHandler<ListExitsQuery, PagedResult<ExitRecordDto>>
+{
+    private readonly IGymDbContext _db;
+    public ListExitsHandler(IGymDbContext db) => _db = db;
+
+    public async Task<PagedResult<ExitRecordDto>> Handle(ListExitsQuery request, CancellationToken cancellationToken)
+    {
+        var (page, pageSize) = Paging.Normalize(request.Page, request.PageSize);
+        var query = _db.Checkins.AsNoTracking().Where(item => item.CheckoutAt != null);
+        var total = await query.CountAsync(cancellationToken);
+        var rows = await query.OrderByDescending(item => item.CheckoutAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+        var memberIds = rows.Select(item => item.MemberId).Distinct().ToList();
+        var names = await _db.Members.AsNoTracking()
+            .Where(item => memberIds.Contains(item.Id))
+            .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
+        return new PagedResult<ExitRecordDto>
+        {
+            Items = rows.Select(item => new ExitRecordDto(
+                item.Id,
+                item.MemberId,
+                names.GetValueOrDefault(item.MemberId) ?? "",
+                item.Method,
+                item.CheckinAt,
+                item.CheckoutAt!.Value)).ToList(),
+            Total = total,
+            Page = page,
+            PageSize = pageSize
+        };
     }
 }

@@ -1,22 +1,82 @@
 <Window x:Class="Gym.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Gym.Desktop"
         Title="健身房前台"
-        Height="460"
-        Width="480"
+        Height="760"
+        Width="980"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="28">
-        <StackPanel>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+        <local:InverseBoolVisibilityConverter x:Key="InverseBoolVis" />
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,12,0,0" Text="{Binding Status}" TextWrapping="Wrap" />
+        <StackPanel DockPanel.Dock="Top" Visibility="{Binding IsLoggedIn, Converter={StaticResource InverseBoolVis}}">
             <TextBlock Text="Gym SaaS 前台" FontSize="24" FontWeight="Bold" />
-            <TextBlock Margin="0,8,0,0" Foreground="#666" Text="签到、开卡、收银的 Windows 客户端骨架" />
-            <TextBlock Margin="0,20,0,4" Text="租户编码" />
+            <TextBlock Margin="0,8,0,0" Foreground="#666" Text="签到、开卡、续费、收银。读卡器和扫码枪用输入框回车模拟。" />
+            <TextBlock Margin="0,16,0,4" Text="服务地址" />
+            <TextBox Text="{Binding ApiBase, UpdateSourceTrigger=PropertyChanged}" Height="28" />
+            <TextBlock Margin="0,12,0,4" Text="租户编码" />
             <TextBox Text="{Binding TenantCode, UpdateSourceTrigger=PropertyChanged}" Height="28" />
             <TextBlock Margin="0,12,0,4" Text="用户名" />
             <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" Height="28" />
             <TextBlock Margin="0,12,0,4" Text="密码" />
             <PasswordBox x:Name="PasswordBox" Height="28" PasswordChanged="OnPasswordChanged" />
             <Button Margin="0,18,0,0" Height="34" Content="登录" Command="{Binding LoginCommand}" />
-            <TextBlock Margin="0,16,0,0" Text="{Binding Status}" TextWrapping="Wrap" />
         </StackPanel>
-    </Grid>
+        <TabControl Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVis}}">
+            <TabItem Header="签到">
+                <StackPanel Margin="12">
+                    <TextBlock Text="{Binding DisplayName, StringFormat=当前账号：{0}}" />
+                    <TextBlock Margin="0,12,0,4" Text="方式（qrcode 会员码 / card 卡号 / manual 手机号）" />
+                    <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Height="28" />
+                    <TextBlock Margin="0,12,0,4" Text="扫码、刷卡或手机号，回车即签到" />
+                    <TextBox Text="{Binding Credential, UpdateSourceTrigger=PropertyChanged}" Height="28" KeyDown="OnCredentialKeyDown" />
+                    <Button Margin="0,12,0,0" Height="32" Content="签到" Command="{Binding SubmitCredentialCommand}" />
+                    <TextBlock Margin="0,12,0,0" Text="{Binding GateOpens, StringFormat=模拟闸机开门次数：{0}}" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="开卡续费">
+                <StackPanel Margin="12">
+                    <TextBlock Text="开卡" FontWeight="Bold" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding MemberId, UpdateSourceTrigger=PropertyChanged}" ToolTip="会员 ID" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding CardTypeId, UpdateSourceTrigger=PropertyChanged}" ToolTip="卡种 ID" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding CardPrice, UpdateSourceTrigger=PropertyChanged}" ToolTip="现金金额" />
+                    <ComboBox Margin="0,8,0,0" Height="28" SelectedValue="{Binding ActivateMode}" SelectedValuePath="Content">
+                        <ComboBoxItem Content="immediate" />
+                        <ComboBoxItem Content="first_checkin" />
+                    </ComboBox>
+                    <Button Margin="0,8,0,0" Height="32" Content="开卡并打印小票" Command="{Binding OpenCardCommand}" />
+                    <TextBlock Margin="0,16,0,0" Text="续费" FontWeight="Bold" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding RenewCardId, UpdateSourceTrigger=PropertyChanged}" ToolTip="持卡 ID" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding RenewAmount, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Margin="0,8,0,0" Height="32" Content="续费并打印小票" Command="{Binding RenewCommand}" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="收银">
+                <StackPanel Margin="12">
+                    <TextBox Height="28" Text="{Binding SaleName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,8,0,0" Height="28" Text="{Binding SaleQty, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Margin="0,8,0,0" Height="32" Content="现金收银" Command="{Binding SellCommand}" />
+                    <TextBlock Margin="0,12,0,0" Text="最近小票（模拟打印机）" FontWeight="Bold" />
+                    <TextBox Margin="0,8,0,0" Height="220" Text="{Binding Receipt}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="在场">
+                <StackPanel Margin="12">
+                    <TextBlock FontSize="28" Text="{Binding LiveCount, StringFormat=当前在场 {0} 人}" />
+                    <Button Margin="0,12,0,0" Width="120" HorizontalAlignment="Left" Height="32" Content="刷新" Command="{Binding RefreshLiveCommand}" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="离线">
+                <StackPanel Margin="12">
+                    <TextBlock Text="{Binding OfflinePending, StringFormat=待同步签到 {0} 条}" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#666" Text="网络恢复后点同步。同步成功的记录会从本机队列删除，失败的保留。" />
+                    <Button Margin="0,12,0,0" Width="120" HorizontalAlignment="Left" Height="32" Content="同步" Command="{Binding SyncCommand}" />
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

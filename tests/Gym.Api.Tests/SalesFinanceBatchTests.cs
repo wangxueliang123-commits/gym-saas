@@ -211,14 +211,12 @@ public class SalesFinanceBatchTests : IClassFixture<GymApiFactory>
         (await ReadCode(again)).Should().Be(40900);
 
         var invoice = await Send(token, storeId, HttpMethod.Post, "/api/v1/admin/invoices", new { });
-        invoice.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        var invoiceJson = await invoice.Content.ReadFromJsonAsync<JsonElement>();
-        invoiceJson.GetProperty("code").GetInt32().Should().Be(50100);
-        invoiceJson.GetProperty("message").GetString().Should().Contain("发票");
+        invoice.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadCode(invoice)).Should().Be(40001);
 
         var coupons = await Send(token, storeId, HttpMethod.Get, "/api/v1/platform/tickets");
-        coupons.StatusCode.Should().Be(HttpStatusCode.NotImplemented);
-        (await ReadCode(coupons)).Should().Be(50100);
+        coupons.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await ReadCode(coupons)).Should().Be(40303);
     }
 
     private static string ChinaToday()

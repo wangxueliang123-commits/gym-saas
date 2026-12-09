@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { can, clearSession, loadSession } from "../api";
+import { can, clearSession, hasRole, loadSession } from "../api";
 
 const route = useRoute();
 const router = useRouter();
@@ -18,10 +18,12 @@ const active = computed(() => {
 const menus = computed(() =>
   [
     { path: "/desk", title: "前台消费", show: can("order:pay") || can("card:edit") },
+    { path: "/checkins", title: "在场与离场", show: can("checkin:view") },
     { path: "/home", title: "首页", show: true },
     { path: "/members", title: "会员", show: can("member:view") },
     { path: "/card-types", title: "卡种", show: can("card:view") },
     { path: "/member-cards", title: "持卡", show: can("card:view") },
+    { path: "/approvals", title: "卡务审批", show: can("card:view") },
     { path: "/courses", title: "课程模板", show: can("class:view") },
     { path: "/schedules", title: "排课", show: can("class:view") },
     { path: "/pt", title: "私教", show: can("pt:view") },
@@ -32,17 +34,21 @@ const menus = computed(() =>
     { path: "/lockers", title: "储物柜", show: can("locker:view") },
     { path: "/venues", title: "场地", show: can("venue:view") },
     { path: "/devices", title: "设备", show: can("device:view") },
+    { path: "/maintenance", title: "设备维保", show: can("device:view") },
     { path: "/products", title: "商品", show: can("product:view") },
     { path: "/coupons", title: "优惠券", show: can("coupon:view") },
     { path: "/campaigns", title: "活动", show: can("campaign:view") },
     { path: "/points", title: "积分", show: can("point:view") },
     { path: "/messages", title: "消息", show: can("message:view") },
+    { path: "/recall", title: "沉睡召回", show: can("member:view") },
     { path: "/employees", title: "员工", show: can("staff:view") },
+    { path: "/shifts", title: "排班交接", show: can("staff:view") || can("finance:view") },
     { path: "/roles", title: "角色", show: can("role:view") },
     { path: "/commissions", title: "提成", show: can("commission:view") },
     { path: "/contracts", title: "合同", show: can("contract:view") },
     { path: "/reports", title: "报表", show: can("report:view") },
-    { path: "/settings", title: "设置", show: can("settings:view") }
+    { path: "/settings", title: "设置", show: can("settings:view") },
+    { path: "/platform", title: "平台运营", show: hasRole("platform") }
   ].filter((item) => item.show)
 );
 

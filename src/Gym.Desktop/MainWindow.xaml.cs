@@ -18,4 +18,10 @@ public partial class MainWindow : Window
         if (sender is PasswordBox box)
             _viewModel.Password = box.Password;
     }
+
+    private void OnCredentialKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+            _viewModel.SubmitCredentialCommand.Execute(null);
+    }
 }
