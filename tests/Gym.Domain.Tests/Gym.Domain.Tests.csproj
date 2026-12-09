@@ -22,7 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gym.Domain\Gym.Domain.csproj" />
     <ProjectReference Include="..\..\src\Gym.Shared\Gym.Shared.csproj" />
-    <ProjectReference Include="..\..\src\Gym.Desktop\Gym.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\Gym.Desktop.Core\Gym.Desktop.Core.csproj" />
   </ItemGroup>
 
 </Project>

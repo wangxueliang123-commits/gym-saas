@@ -21,6 +21,10 @@
     <OutputType>Library</OutputType>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Gym.Desktop.Core\Gym.Desktop.Core.csproj" />
+  </ItemGroup>
+
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <Compile Remove="NonWindowsStub.cs" />
@@ -28,7 +32,6 @@
 
   <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
     <Compile Include="NonWindowsStub.cs" />
-    <Compile Include="Services\**\*.cs" />
   </ItemGroup>
 
 </Project>
